@@ -194,6 +194,8 @@ class _FreshMarketAppState extends State<FreshMarketApp> {
   void _alVolver() {
     unawaited(_carrito.alVolverALaApp());
     unawaited(_conectividad.revisar());
+    // Pudo haber activado las notificaciones en Ajustes.
+    unawaited(_avisos.alVolverALaApp());
   }
 
   /// Rutas con nombre: el ÚNICO lugar que sabe cómo se arma cada pantalla

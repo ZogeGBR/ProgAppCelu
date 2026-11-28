@@ -6,6 +6,7 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "dev": "node --env-file=.env src/server.js",
     "test": "node --test",
     "bd:crear": "node scripts/crear-bd.mjs"
   },

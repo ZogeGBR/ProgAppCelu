@@ -38,4 +38,14 @@ class UbicacionEntregaRepository {
   }
 
   Future<Posicion?> miPosicion() => _gps.posicionActual();
+
+  /// Pide el permiso del GPS (solo pregunta si todavía se puede).
+  Future<PermisoUbicacion> pedirPermiso() => _gps.pedirPermiso();
+
+  /// Abre los Ajustes que resuelven ese permiso: los de la app, o los de
+  /// la ubicación del celular si el GPS está apagado.
+  Future<bool> abrirAjustes(PermisoUbicacion permiso) =>
+      permiso == PermisoUbicacion.gpsApagado
+          ? _gps.abrirAjustesDeUbicacion()
+          : _gps.abrirAjustes();
 }

@@ -81,7 +81,11 @@ class SeguimientoScreen extends StatelessWidget {
               if (avisos != null &&
                   avisos.permisoDenegado &&
                   !viewModel.entregado)
-                _ActivarAvisos(alActivar: avisos.pedirPermiso),
+                _ActivarAvisos(
+                  hayQueIrAAjustes: avisos.hayQueIrAAjustes,
+                  alActivar: avisos.pedirPermiso,
+                  alAbrirAjustes: avisos.abrirAjustes,
+                ),
               _EtapaActual(estado: viewModel.estado),
               if (viewModel.mostrarMapa && posicion != null) ...[
                 const SizedBox(height: 16),
@@ -317,9 +321,16 @@ class _FilaResumen extends StatelessWidget {
 /// Sin permiso, la persona no se entera cuando sale su pedido si cierra la
 /// app. Se le explica para qué sirve y se le ofrece activarlo.
 class _ActivarAvisos extends StatelessWidget {
-  const _ActivarAvisos({required this.alActivar});
+  const _ActivarAvisos({
+    required this.hayQueIrAAjustes,
+    required this.alActivar,
+    required this.alAbrirAjustes,
+  });
 
+  /// Android ya no muestra la pregunta: la única salida es Ajustes.
+  final bool hayQueIrAAjustes;
   final Future<void> Function() alActivar;
+  final Future<void> Function() alAbrirAjustes;
 
   @override
   Widget build(BuildContext context) {
@@ -328,14 +339,22 @@ class _ActivarAvisos extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Icons.notifications_off_outlined),
         title: const Text('Activá las notificaciones'),
-        subtitle: const Text(
-          'Así te avisamos cuando tu pedido sale y cuando llega, '
-          'aunque cierres la app.',
+        subtitle: Text(
+          hayQueIrAAjustes
+              ? 'Así te avisamos cuando tu pedido sale y cuando llega. '
+                  'Activalas en Ajustes > Notificaciones.'
+              : 'Así te avisamos cuando tu pedido sale y cuando llega, '
+                  'aunque cierres la app.',
         ),
-        trailing: TextButton(
-          onPressed: alActivar,
-          child: const Text('Activar'),
-        ),
+        trailing: hayQueIrAAjustes
+            ? TextButton(
+                onPressed: alAbrirAjustes,
+                child: const Text('Ajustes'),
+              )
+            : TextButton(
+                onPressed: alActivar,
+                child: const Text('Activar'),
+              ),
       ),
     );
   }

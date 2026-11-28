@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../domain/models/aviso.dart';
 
@@ -15,6 +16,14 @@ abstract interface class NotificacionLocalService {
   /// Android 13 o más pide permiso para mostrar notificaciones. Devuelve
   /// si quedó concedido.
   Future<bool> pedirPermiso();
+
+  /// Si hoy se pueden mostrar notificaciones, SIN preguntar nada. Se usa
+  /// al volver a la app: la persona pudo haberlas activado en Ajustes.
+  Future<bool> estanPermitidas();
+
+  /// Abre Ajustes > Apps > FreshMarket. Hace falta cuando Android ya no
+  /// muestra la pregunta (la negó dos veces).
+  Future<bool> abrirAjustes();
 
   Future<void> mostrar(Aviso aviso);
 
@@ -101,6 +110,19 @@ class NotificacionLocalServicePlugin implements NotificacionLocalService {
       ),
     );
   }
+
+  @override
+  Future<bool> estanPermitidas() async {
+    final android = _android;
+    if (android != null) return await android.areNotificationsEnabled() ?? false;
+    final ios = _plugin.resolvePlatformSpecificImplementation<
+        IOSFlutterLocalNotificationsPlugin>();
+    final opciones = await ios?.checkPermissions();
+    return opciones?.isEnabled ?? false;
+  }
+
+  @override
+  Future<bool> abrirAjustes() => openAppSettings();
 
   @override
   Stream<Aviso> get tocadas => _tocadas.stream;

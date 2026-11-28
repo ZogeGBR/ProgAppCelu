@@ -35,6 +35,9 @@ import { asegurarUsuario, verificarCredenciales } from './usuarios.js';
 
 export function crearApp(config = {}) {
   const {
+    // "produccion": nada simulado (ver configuracion.js). "demo": lo que
+    // falta se simula, para clase y para las pruebas.
+    modo = 'demo',
     mpAccessToken,
     mpSandbox = false,
     mpWebhookSecret,
@@ -51,7 +54,7 @@ export function crearApp(config = {}) {
     correo: correoInyectado,
     push = pushEnConsola(),
     secretoSesion = crypto.randomBytes(32).toString('hex'),
-    simularReparto = !mpAccessToken,
+    simularReparto = !mpAccessToken && modo !== 'produccion',
     funcionesApagadas = [],
     maxPedidosPorDia = MAX_POR_DIA,
     maxPedidosPorMinuto = MAX_POR_MINUTO,
@@ -97,9 +100,12 @@ export function crearApp(config = {}) {
   };
   app.get('/funciones', (_req, res) => res.json(funciones));
 
+  const enProduccion = modo === 'produccion';
+
   app.get('/salud', (_req, res) => {
     res.json({
       ok: true,
+      modo,
       mercadoPago: clienteMp ? 'real' : 'simulado',
       ia: geminiApiKey ? 'gemini' : 'simulada',
       pedidos: { maxPorDia: maxPedidosPorDia, maxPorMinuto: maxPedidosPorMinuto },
@@ -178,6 +184,13 @@ export function crearApp(config = {}) {
 
   // --- IA: foto -> etiqueta (solo el dueño: cada consulta usa la clave de Gemini) ---
   app.post('/ia/etiqueta', soloDueno, async (req, res, next) => {
+    // En producción no se inventa una etiqueta de ejemplo: sin clave de
+    // Gemini, la app lee la foto en el celular con ML Kit.
+    if (enProduccion && !geminiApiKey) {
+      return res.status(503).json({
+        error: 'La lectura de fotos en el servidor no está configurada.',
+      });
+    }
     try {
       const etiqueta = await armarEtiqueta({
         imagenBase64: req.body?.imagenBase64,
@@ -262,7 +275,7 @@ export function crearApp(config = {}) {
 
   // Solo en modo simulado: "pagar" es abrir esta página.
   app.get('/pago/simulado/:pedidoId', (req, res) => {
-    if (clienteMp) return res.sendStatus(404);
+    if (clienteMp || enProduccion) return res.sendStatus(404);
     if (!buscarPedido(req.params.pedidoId)) return res.sendStatus(404);
     marcarPago(req.params.pedidoId, 'aprobado');
     return res

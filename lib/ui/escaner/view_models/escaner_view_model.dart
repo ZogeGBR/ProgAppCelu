@@ -3,10 +3,22 @@ import 'package:flutter/foundation.dart';
 import '../../../data/repositories/catalogo_repository.dart';
 import '../../../data/repositories/etiquetado_repository.dart';
 import '../../../domain/models/error_de_foto.dart';
+import '../../../domain/models/estado_permiso.dart';
 import '../../../domain/models/ficha_producto.dart';
 
 /// Pasos de "Cargar producto con foto".
-enum PasoEscaner { inicio, analizando, revisando, guardando, guardado, error }
+///
+/// [sinPermiso]: la persona no dio permiso para la cámara. La pantalla
+/// explica para qué hace falta y ofrece volver a pedirlo o abrir Ajustes.
+enum PasoEscaner {
+  inicio,
+  sinPermiso,
+  analizando,
+  revisando,
+  guardando,
+  guardado,
+  error,
+}
 
 /// Estado de la pantalla del dueño para cargar productos con una foto.
 ///
@@ -30,6 +42,8 @@ class EscanerViewModel extends ChangeNotifier {
   FichaProducto? _ficha;
   String? _ultimoGuardado;
   String? _mensajeError;
+  String? _errorAlGuardar;
+  EstadoPermiso _permisoCamara = EstadoPermiso.concedido;
   bool _eligiendoFoto = false;
   bool _descartado = false;
 
@@ -43,6 +57,14 @@ class EscanerViewModel extends ChangeNotifier {
   /// permiso para usar la cámara"). Null si no hay un motivo conocido.
   String? get mensajeError => _mensajeError;
 
+  /// Si falló el guardado, por qué. La ficha NO se pierde: el dueño sigue
+  /// en la revisión y puede volver a tocar "Guardar producto".
+  String? get errorAlGuardar => _errorAlGuardar;
+
+  /// Negó la cámara para siempre: la pregunta del sistema ya no aparece y
+  /// hay que activarla en Ajustes.
+  bool get hayQueIrAAjustes => _permisoCamara.hayQueIrAAjustes;
+
   /// Mientras la cámara está abierta, o se analiza o guarda la foto, no se
   /// puede abrir otra vez (dos toques rápidos no abren dos cámaras).
   bool get estaOcupado =>
@@ -52,11 +74,21 @@ class EscanerViewModel extends ChangeNotifier {
 
   /// Tres resultados posibles: una foto (se analiza), null (canceló: no
   /// pasa nada) o [ErrorDeFoto] (se muestra el motivo).
+  ///
+  /// Antes de abrir la cámara pide el permiso: si dice que no, pasa a
+  /// [PasoEscaner.sinPermiso] en vez de abrir una cámara que no va a andar.
   Future<void> sacarFoto({bool deGaleria = false}) async {
-    if (estaOcupado) return;
+    if (estaOcupado) return; // Doble toque: ya hay una cámara abierta.
     _eligiendoFoto = true;
     final Uint8List? foto;
     try {
+      if (!deGaleria) {
+        _permisoCamara = await _etiquetado.pedirPermisoCamara();
+        if (!_permisoCamara.estaConcedido) {
+          _cambiarPaso(PasoEscaner.sinPermiso);
+          return;
+        }
+      }
       foto = await _etiquetado.tomarFoto(deGaleria: deGaleria);
     } on ErrorDeFoto catch (error) {
       _mostrarError(error.mensaje);
@@ -69,6 +101,16 @@ class EscanerViewModel extends ChangeNotifier {
     }
     if (foto == null) return; // Canceló la cámara: no pasa nada.
     await _analizar(foto);
+  }
+
+  /// Abre Ajustes > Apps > FreshMarket. Al volver, el dueño toca "Sacar
+  /// foto" y se vuelve a consultar el permiso.
+  Future<void> abrirAjustes() async {
+    try {
+      await _etiquetado.abrirAjustes();
+    } on Exception {
+      // Si el sistema no los abre, el texto de la pantalla dice dónde están.
+    }
   }
 
   /// Se llama al abrir la app: si Android la cerró con la cámara abierta,
@@ -112,17 +154,23 @@ class EscanerViewModel extends ChangeNotifier {
     _editar(precio: double.tryParse(soloDigitos) ?? 0);
   }
 
+  /// Inicial (revisando) → guardando → guardado, o de vuelta a revisando
+  /// con [errorAlGuardar] si falló: así no se pierde lo que cargó el dueño.
   Future<void> guardar() async {
     final ficha = _ficha;
     if (ficha == null || !ficha.estaCompleta) return;
+    if (estaOcupado) return; // Doble toque en "Guardar producto".
 
+    _errorAlGuardar = null;
     _cambiarPaso(PasoEscaner.guardando);
     try {
       final producto = await _catalogo.agregarProducto(ficha);
       _ultimoGuardado = producto.nombre;
       _cambiarPaso(PasoEscaner.guardado);
     } on Exception {
-      _cambiarPaso(PasoEscaner.error);
+      _errorAlGuardar = 'No pudimos guardar el producto. '
+          'Revisá la conexión y tocá "Guardar producto" otra vez.';
+      _cambiarPaso(PasoEscaner.revisando);
     }
   }
 
@@ -130,6 +178,7 @@ class EscanerViewModel extends ChangeNotifier {
     _foto = null;
     _ficha = null;
     _mensajeError = null;
+    _errorAlGuardar = null;
     _cambiarPaso(PasoEscaner.inicio);
   }
 
@@ -141,7 +190,7 @@ class EscanerViewModel extends ChangeNotifier {
       categoria: categoria,
       precio: precio,
     );
-    notifyListeners();
+    if (!_descartado) notifyListeners();
   }
 
   void _cambiarPaso(PasoEscaner paso) {

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../../domain/models/estado_permiso.dart';
 import '../../domain/models/ficha_producto.dart';
 import '../services/camara_service.dart';
 import '../services/etiquetado_service.dart';
@@ -14,6 +15,12 @@ class EtiquetadoRepository {
 
   final CamaraService _camara;
   final EtiquetadoService _etiquetado;
+
+  /// Pide el permiso de la cámara antes de abrirla.
+  Future<EstadoPermiso> pedirPermisoCamara() => _camara.pedirPermisoCamara();
+
+  /// Abre los Ajustes de la app para activar un permiso negado.
+  Future<bool> abrirAjustes() => _camara.abrirAjustes();
 
   /// Null si la persona canceló; [ErrorDeFoto] si falló de verdad.
   Future<Uint8List?> tomarFoto({bool deGaleria = false}) =>

@@ -62,6 +62,14 @@ class NotificacionesRepository {
     return _permiso;
   }
 
+  /// Vuelve a mirar el permiso sin preguntar (al volver de Ajustes).
+  Future<bool> revisarPermiso() async {
+    _permiso = await _local.estanPermitidas();
+    return _permiso;
+  }
+
+  Future<bool> abrirAjustes() => _local.abrirAjustes();
+
   /// El cliente quiere enterarse cuando su pedido sale y cuando llega.
   Future<void> seguirPedido(Pedido pedido) async {
     final token = await _tokenDelCelular();

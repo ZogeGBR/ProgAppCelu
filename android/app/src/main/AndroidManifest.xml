@@ -2,7 +2,16 @@
     <!-- Backend, mapa y Mercado Pago necesitan internet (en debug ya
          viene, pero sin esto la versión release no se conecta). -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Modo repartidor: mandar la ubicación para que el cliente lo vea. -->
+    <!-- Cámara para cargar productos con una foto. La app la pide en tiempo
+         de ejecución ANTES de abrirla (CamaraService.pedirPermisoCamara) y,
+         si se niega para siempre, ofrece abrir Ajustes. La galería no
+         necesita permiso: Android 13+ usa el selector de fotos del sistema.
+         required="false": la app se puede instalar en equipos sin cámara;
+         ahí "Cargar con foto" no aparece (Politicas.puedeSacarFotos). -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <!-- Ubicación: el repartidor manda por dónde va y el cliente puede usar
+         "Usar mi ubicación" al marcar su casa. Se pide al usarla. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <!-- Android 13+: permiso para mostrar notificaciones ("tu pedido salió").
@@ -11,14 +20,15 @@
     <!-- Recordatorio del carrito (zonedSchedule): si el celular se reinicia,
          el aviso programado se vuelve a programar. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- usesCleartextTraffic: deja hablar por http (sin s) con el backend de
-         la PC en la misma red Wi-Fi, para probar en un celular real. En
-         producción el backend va con https y esto se saca. -->
+    <!-- usesCleartextTraffic: http (sin s) solo se permite si la app se
+         compiló apuntando a un backend http, como el de la PC en el mismo
+         Wi-Fi (config/local.json). Con el servidor publicado (https) queda
+         en false. Lo decide build.gradle.kts mirando URL_BACKEND. -->
     <application
         android:label="FreshMarket"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="${permitirHttp}">
         <activity
             android:name=".MainActivity"
             android:exported="true"

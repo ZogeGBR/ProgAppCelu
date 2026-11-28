@@ -242,6 +242,35 @@ void main() {
       expect(viewModel.permisoDenegado, isFalse);
     });
 
+    test('si las vuelve a negar, ofrece Ajustes; al volver, se fija sola',
+        () async {
+      local.concedePermiso = false;
+      await viewModel.iniciar();
+      expect(viewModel.hayQueIrAAjustes, isFalse, reason: 'negó una vez');
+
+      await viewModel.pedirPermiso();
+      expect(viewModel.hayQueIrAAjustes, isTrue);
+
+      await viewModel.abrirAjustes();
+      expect(local.vecesEnAjustes, 1);
+
+      // Las activó en Ajustes y volvió a la app.
+      local.concedePermiso = true;
+      await viewModel.alVolverALaApp();
+      expect(viewModel.permisoDenegado, isFalse);
+      expect(viewModel.hayQueIrAAjustes, isFalse);
+    });
+
+    test('dos toques en "Activar" preguntan una sola vez', () async {
+      local.concedePermiso = false;
+      await viewModel.iniciar();
+      final antes = local.pedidosDePermiso;
+
+      await Future.wait([viewModel.pedirPermiso(), viewModel.pedirPermiso()]);
+
+      expect(local.pedidosDePermiso, antes + 1);
+    });
+
     test('si la notificación local falla al iniciar, la app sigue', () async {
       final rota = NotificacionesRepository(
         push: push,

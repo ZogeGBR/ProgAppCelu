@@ -28,6 +28,7 @@ class CatalogoViewModel extends ChangeNotifier {
   List<Producto> _productos = const [];
   String _categoria = todasLasCategorias;
   String _busqueda = '';
+  bool _pidiendo = false;
   bool _descartado = false;
 
   EstadoCarga get estado => _estado;
@@ -62,7 +63,12 @@ class CatalogoViewModel extends ChangeNotifier {
 
   /// Carga el catálogo. También sirve para reintentar después de un error.
   /// La lista nueva llega por [_alCambiarCatalogo] (el repositorio avisa).
+  ///
+  /// Ciclo de vida del Future: cargando → éxito o error, y en los dos casos
+  /// se avisa a la vista (finally). Si ya está cargando, no pide otra vez.
   Future<void> cargar({bool forzar = false}) async {
+    if (_pidiendo) return; // Ya hay una carga en camino.
+    _pidiendo = true;
     _estado = EstadoCarga.cargando;
     _avisar();
     try {
@@ -70,8 +76,10 @@ class CatalogoViewModel extends ChangeNotifier {
       _estado = EstadoCarga.exito;
     } on Exception {
       _estado = EstadoCarga.error;
+    } finally {
+      _pidiendo = false;
+      _avisar();
     }
-    _avisar();
   }
 
   void elegirCategoria(String categoria) {

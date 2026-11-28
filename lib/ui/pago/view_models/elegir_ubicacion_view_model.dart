@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/ubicacion_entrega_repository.dart';
+import '../../../domain/models/permiso_ubicacion.dart';
 import '../../../domain/models/posicion.dart';
 import '../../../domain/models/ubicacion_entrega.dart';
 
@@ -37,6 +38,7 @@ class ElegirUbicacionViewModel extends ChangeNotifier {
   EstadoUbicacion _estado;
   bool _buscandoGps = false;
   bool _sinGps = false;
+  PermisoUbicacion _permisoGps = PermisoUbicacion.concedido;
   int _consulta = 0;
   bool _descartado = false;
 
@@ -47,6 +49,12 @@ class ElegirUbicacionViewModel extends ChangeNotifier {
 
   /// El GPS está apagado o no dio permiso: se avisa una vez.
   bool get sinGps => _sinGps;
+
+  /// Qué pasó con el GPS la última vez (para el texto y el botón).
+  PermisoUbicacion get permisoGps => _permisoGps;
+
+  /// Lo negó para siempre o el GPS está apagado: se ofrece abrir Ajustes.
+  bool get hayQueIrAAjustes => _sinGps && _permisoGps.hayQueIrAAjustes;
 
   /// Se puede confirmar con cualquier punto marcado: si no se encontró la
   /// calle, la persona la escribe a mano en la pantalla de pago.
@@ -81,23 +89,36 @@ class ElegirUbicacionViewModel extends ChangeNotifier {
     _avisar();
   }
 
-  /// Botón "Usar mi ubicación".
+  /// Botón "Usar mi ubicación": primero el permiso, después el GPS.
   Future<void> usarMiUbicacion() async {
-    if (_buscandoGps) return;
+    if (_buscandoGps) return; // Doble toque.
     _buscandoGps = true;
     _sinGps = false;
     _avisar();
 
     Posicion? aca;
     try {
-      aca = await _repositorio.miPosicion();
+      _permisoGps = await _repositorio.pedirPermiso();
+      if (_permisoGps == PermisoUbicacion.concedido) {
+        aca = await _repositorio.miPosicion();
+      }
     } on Exception {
-      aca = null;
+      aca = null; // GPS sin señal o se pasó el tiempo límite.
+    } finally {
+      _buscandoGps = false;
     }
-    _buscandoGps = false;
     _sinGps = aca == null;
     _avisar();
     if (aca != null) await marcar(aca);
+  }
+
+  /// Abre los Ajustes de la app o los de la ubicación del celular.
+  Future<void> abrirAjustes() async {
+    try {
+      await _repositorio.abrirAjustes(_permisoGps);
+    } on Exception {
+      // Si no se abren, el texto dice dónde están.
+    }
   }
 
   void _avisar() {

@@ -153,4 +153,98 @@ void main() {
     viewModel.empezarDeNuevo();
     expect(viewModel.paso, PasoEscaner.inicio);
   });
+
+  group('permiso de la cámara', () {
+    test('se pide antes de abrir la cámara', () async {
+      await viewModel.sacarFoto();
+
+      expect(camara.pedidosDePermiso, 1);
+      expect(camara.vecesAbierta, 1);
+    });
+
+    test('si dice que no, no abre la cámara y lo explica', () async {
+      camara.permiso = EstadoPermiso.denegado;
+
+      await viewModel.sacarFoto();
+
+      expect(viewModel.paso, PasoEscaner.sinPermiso);
+      expect(camara.vecesAbierta, 0);
+      expect(viewModel.hayQueIrAAjustes, isFalse);
+      expect(viewModel.estaOcupado, isFalse);
+    });
+
+    test('si lo negó para siempre, ofrece abrir Ajustes', () async {
+      camara.permiso = EstadoPermiso.denegadoParaSiempre;
+
+      await viewModel.sacarFoto();
+      expect(viewModel.hayQueIrAAjustes, isTrue);
+
+      await viewModel.abrirAjustes();
+      expect(camara.vecesEnAjustes, 1);
+    });
+
+    test('al volver con el permiso dado, la foto sale bien', () async {
+      camara.permiso = EstadoPermiso.denegado;
+      await viewModel.sacarFoto();
+
+      camara.permiso = EstadoPermiso.concedido;
+      await viewModel.sacarFoto();
+
+      expect(viewModel.paso, PasoEscaner.revisando);
+    });
+
+    test('la galería no pide el permiso de la cámara', () async {
+      camara.permiso = EstadoPermiso.denegado;
+
+      await viewModel.sacarFoto(deGaleria: true);
+
+      expect(camara.pedidosDePermiso, 0);
+      expect(viewModel.paso, PasoEscaner.revisando);
+    });
+  });
+
+  group('ciclo de vida del guardado', () {
+    test('si falla, la ficha no se pierde y se puede reintentar', () async {
+      await viewModel.sacarFoto();
+      viewModel.cambiarPrecio('3200');
+      catalogo.fallaAlGuardar = true;
+
+      await viewModel.guardar();
+
+      expect(viewModel.paso, PasoEscaner.revisando);
+      expect(viewModel.errorAlGuardar, isNotNull);
+      expect(viewModel.ficha?.precio, 3200);
+
+      catalogo.fallaAlGuardar = false;
+      await viewModel.guardar();
+
+      expect(viewModel.paso, PasoEscaner.guardado);
+      expect(viewModel.errorAlGuardar, isNull);
+    });
+
+    test('dos toques en "Guardar producto" guardan una sola vez', () async {
+      await viewModel.sacarFoto();
+      viewModel.cambiarPrecio('3200');
+
+      await Future.wait([viewModel.guardar(), viewModel.guardar()]);
+
+      expect(catalogo.guardados, hasLength(1));
+    });
+
+    test('si la pantalla se cierra mientras guarda, no avisa', () async {
+      await viewModel.sacarFoto();
+      viewModel.cambiarPrecio('3200');
+
+      final guardando = viewModel.guardar();
+      viewModel.dispose();
+
+      // No tira "used after being disposed".
+      await guardando;
+      // tearDown vuelve a llamar a dispose: se crea otro para que no falle.
+      viewModel = EscanerViewModel(
+        etiquetado: EtiquetadoRepository(camara: camara, etiquetado: etiquetado),
+        catalogo: CatalogoRepository(service: catalogo),
+      );
+    });
+  });
 }

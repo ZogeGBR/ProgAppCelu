@@ -1,0 +1,53 @@
+# Publicación del backend en Render (https://render.com), plan gratis.
+# Render lee este archivo solo: New > Blueprint > elegir este repositorio.
+# Las variables marcadas con sync: false se completan en el panel de Render
+# (son secretas y NO van en el repo). Guía completa: docs/MODO_REAL.md
+services:
+  - type: web
+    name: freshmarket-backend
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    # Render reinicia el servicio si esta ruta deja de responder.
+    healthCheckPath: /salud
+    autoDeploy: true
+    envVars:
+      - key: MODO
+        value: produccion
+      - key: NODE_VERSION
+        value: "22"
+      - key: GEOCODIFICACION
+        value: nominatim
+      - key: MAX_PEDIDOS_POR_DIA
+        value: "100"
+      - key: MAX_PEDIDOS_POR_MINUTO
+        value: "100"
+      - key: SECRETO_SESION
+        generateValue: true
+      - key: URL_PUBLICA
+        sync: false
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_WEBHOOK_SECRET
+        sync: false
+      - key: MP_SANDBOX
+        sync: false
+      - key: DUENO_EMAIL
+        sync: false
+      - key: DUENO_CLAVE
+        sync: false
+      - key: REPARTIDOR_EMAIL
+        sync: false
+      - key: REPARTIDOR_CLAVE
+        sync: false
+      - key: SMTP_URL
+        sync: false
+      - key: CORREO_REMITENTE
+        sync: false
+      - key: CONTACTO_MAPAS
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

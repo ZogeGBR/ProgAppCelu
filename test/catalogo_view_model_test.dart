@@ -71,4 +71,27 @@ void main() {
 
     expect(viewModel.categorias, ['Todas', 'Almacén', 'Lácteos']);
   });
+
+  group('ciclo de vida del Future', () {
+    test('dos cargas a la vez piden una sola vez', () async {
+      crear();
+
+      await Future.wait([
+        viewModel.cargar(forzar: true),
+        viewModel.cargar(forzar: true),
+      ]);
+
+      expect(service.llamadas, 1);
+      expect(viewModel.estado, EstadoCarga.exito);
+    });
+
+    test('si se cierra la pantalla mientras carga, no avisa', () async {
+      crear();
+
+      final cargando = viewModel.cargar();
+      viewModel.dispose();
+
+      await cargando; // No tira "used after being disposed".
+    });
+  });
 }

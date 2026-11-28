@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../domain/models/pedido_reparto.dart';
 import '../../core/formato.dart';
 import '../../core/widgets/vista_mensaje.dart';
+import '../../core/widgets/vista_permiso.dart';
 import '../../seguimiento/widgets/mapa_repartidor.dart';
 import '../view_models/reparto_view_model.dart';
 
@@ -40,20 +41,26 @@ class RepartoScreen extends StatelessWidget {
               titulo: 'No pudimos traer los pedidos.',
               onReintentar: viewModel.cargar,
             ),
-          PasoReparto.sinPermiso => VistaMensaje(
+          PasoReparto.sinPermiso => VistaPermiso(
               icono: Icons.location_disabled,
               titulo: 'Hace falta permiso de ubicación.',
-              detalle: 'Sin él, el cliente no puede ver por dónde vas. '
-                  'Activalo en los ajustes del celular.',
-              textoBoton: 'Volver',
-              onBoton: viewModel.cargar,
+              paraQue: 'Sin él, el cliente no puede ver por dónde vas. Solo '
+                  'se usa mientras llevás un pedido.',
+              hayQueIrAAjustes: viewModel.hayQueIrAAjustes,
+              onPedir: viewModel.reintentarPermiso,
+              onAbrirAjustes: viewModel.abrirAjustes,
+              onAhoraNo: viewModel.cargar,
             ),
-          PasoReparto.gpsApagado => VistaMensaje(
+          PasoReparto.gpsApagado => VistaPermiso(
               icono: Icons.location_off,
-              titulo: 'El GPS está apagado.',
-              detalle: 'Prendelo y probá otra vez.',
-              textoBoton: 'Volver',
-              onBoton: viewModel.cargar,
+              titulo: 'La ubicación del celular está apagada.',
+              paraQue: 'Hace falta para que el cliente vea por dónde vas.',
+              textoAjustes: 'Tocá "Abrir Ajustes", prendé la ubicación y '
+                  'volvé a la app.',
+              hayQueIrAAjustes: true,
+              onPedir: viewModel.reintentarPermiso,
+              onAbrirAjustes: viewModel.abrirAjustes,
+              onAhoraNo: viewModel.cargar,
             ),
           PasoReparto.eligiendo => _ListaPedidos(viewModel: viewModel),
           PasoReparto.repartiendo => _Repartiendo(viewModel: viewModel),

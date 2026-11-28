@@ -34,10 +34,16 @@ class AvisosViewModel extends ChangeNotifier {
   final NotificacionesRepository _repositorio;
   late final List<StreamSubscription<Object?>> _suscripciones;
   bool _listo = false;
+  bool _pidiendo = false;
+  bool _negoAlReintentar = false;
   bool _descartado = false;
 
   /// Ya se preguntó el permiso y la persona dijo que no.
   bool get permisoDenegado => _listo && !_repositorio.permisoConcedido;
+
+  /// Se volvió a pedir y siguió en "no": Android ya no muestra la pregunta
+  /// (pasa después de negarla dos veces), así que se ofrece abrir Ajustes.
+  bool get hayQueIrAAjustes => permisoDenegado && _negoAlReintentar;
 
   /// Se llama al abrir la app, DESPUÉS de crear los ViewModels que
   /// observan los avisos (así ninguno se pierde el primero).
@@ -52,8 +58,39 @@ class AvisosViewModel extends ChangeNotifier {
     _avisar();
   }
 
+  /// "Activar" en el cartel de "Mi pedido".
   Future<void> pedirPermiso() async {
-    await _repositorio.pedirPermiso();
+    if (_pidiendo) return; // Doble toque: la pregunta ya está abierta.
+    _pidiendo = true;
+    try {
+      final concedido = await _repositorio.pedirPermiso();
+      _negoAlReintentar = !concedido;
+    } on Exception catch (error) {
+      debugPrint('No se pudo pedir el permiso de notificaciones: $error');
+      _negoAlReintentar = true;
+    } finally {
+      _pidiendo = false;
+      _avisar();
+    }
+  }
+
+  Future<void> abrirAjustes() async {
+    try {
+      await _repositorio.abrirAjustes();
+    } on Exception catch (error) {
+      debugPrint('No se pudieron abrir los Ajustes: $error');
+    }
+  }
+
+  /// Al volver a la app: si la persona activó las notificaciones en
+  /// Ajustes, el cartel desaparece solo.
+  Future<void> alVolverALaApp() async {
+    if (!permisoDenegado) return;
+    try {
+      if (await _repositorio.revisarPermiso()) _negoAlReintentar = false;
+    } on Exception {
+      return; // Se vuelve a mirar la próxima vez.
+    }
     _avisar();
   }
 

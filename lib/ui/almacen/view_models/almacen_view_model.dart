@@ -32,6 +32,8 @@ class AlmacenViewModel extends ChangeNotifier {
   EstadoCarga _estado = EstadoCarga.cargando;
   List<Producto> _productos = const [];
   bool _fallo = false;
+  bool _pidiendo = false;
+  bool _guardando = false;
   bool _descartado = false;
 
   EstadoCarga get estado => _estado;
@@ -40,7 +42,15 @@ class AlmacenViewModel extends ChangeNotifier {
   /// El último cambio no se pudo guardar.
   bool get fallo => _fallo;
 
+  /// Mientras se guarda un cambio, los botones quedan deshabilitados.
+  bool get guardando => _guardando;
+
+  ///
+  /// Ciclo de vida del Future: cargando → éxito o error, y en los dos casos
+  /// se avisa a la vista (finally). Si ya está cargando, no pide otra vez.
   Future<void> cargar({bool forzar = false}) async {
+    if (_pidiendo) return; // Ya hay una carga en camino.
+    _pidiendo = true;
     _estado = EstadoCarga.cargando;
     _avisar();
     try {
@@ -48,8 +58,10 @@ class AlmacenViewModel extends ChangeNotifier {
       _estado = EstadoCarga.exito;
     } on Exception {
       _estado = EstadoCarga.error;
+    } finally {
+      _pidiendo = false;
+      _avisar();
     }
-    _avisar();
   }
 
   /// Recibe lo que escribió el dueño ("3.200", "3200", "$3200").
@@ -71,13 +83,18 @@ class AlmacenViewModel extends ChangeNotifier {
   // La lista nueva NO se arma acá: llega por _alCambiarCatalogo, igual
   // que le llega a "Comprar".
   Future<void> _guardar(Future<void> Function() cambio) async {
+    if (_guardando) return; // Doble toque: el cambio anterior sigue.
+    _guardando = true;
     _fallo = false;
+    _avisar();
     try {
       await cambio();
     } on Exception {
       _fallo = true;
+    } finally {
+      _guardando = false;
+      _avisar();
     }
-    _avisar();
   }
 
   void _alCambiarCatalogo(List<Producto> productos) {

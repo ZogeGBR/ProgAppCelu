@@ -24,6 +24,13 @@ class RepartoRepository {
 
   Future<PermisoUbicacion> pedirPermiso() => _ubicacion.pedirPermiso();
 
+  /// Abre los Ajustes que resuelven ese permiso: los de la app, o los de
+  /// la ubicación del celular si el GPS está apagado.
+  Future<bool> abrirAjustes(PermisoUbicacion permiso) =>
+      permiso == PermisoUbicacion.gpsApagado
+          ? _ubicacion.abrirAjustesDeUbicacion()
+          : _ubicacion.abrirAjustes();
+
   Stream<Posicion> seguirUbicacion() => _ubicacion.seguir();
 
   Future<void> enviarPosicion(String pedidoId, Posicion posicion) {

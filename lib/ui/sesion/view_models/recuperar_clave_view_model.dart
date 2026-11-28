@@ -52,6 +52,7 @@ class RecuperarClaveViewModel extends ChangeNotifier {
       _paso == PasoRecuperacion.guardando;
 
   Future<void> enviarCodigo(String email) async {
+    if (estaOcupado) return; // Doble toque: ya se está mandando.
     final limpio = email.trim();
     if (!_formatoEmail.hasMatch(limpio)) {
       _cambiar(_paso, ErrorRecuperacion.emailInvalido);
@@ -72,6 +73,7 @@ class RecuperarClaveViewModel extends ChangeNotifier {
     required String claveNueva,
     required String repetida,
   }) async {
+    if (estaOcupado) return; // Doble toque: ya se está guardando.
     final codigoLimpio = codigo.trim();
     final error = _validar(codigoLimpio, claveNueva, repetida);
     if (error != ErrorRecuperacion.ninguno) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../../domain/models/permiso_ubicacion.dart';
 import '../../../domain/models/posicion.dart';
 import '../view_models/elegir_ubicacion_view_model.dart';
 
@@ -190,10 +191,23 @@ class _PanelDireccion extends StatelessWidget {
             if (viewModel.sinGps)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  'No pudimos usar tu ubicación. Revisá que el GPS esté '
-                  'prendido, o tocá el mapa.',
-                  style: TextStyle(color: tema.colorScheme.error),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      _motivoSinGps(viewModel.permisoGps),
+                      style: TextStyle(color: tema.colorScheme.error),
+                    ),
+                    if (viewModel.hayQueIrAAjustes)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: viewModel.abrirAjustes,
+                          icon: const Icon(Icons.settings),
+                          label: const Text('Abrir Ajustes'),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             Row(
@@ -219,3 +233,17 @@ class _PanelDireccion extends StatelessWidget {
     );
   }
 }
+
+/// Por qué no se pudo usar el GPS, en palabras para la persona.
+String _motivoSinGps(PermisoUbicacion permiso) => switch (permiso) {
+      PermisoUbicacion.gpsApagado =>
+        'La ubicación del celular está apagada. Prendela en Ajustes o tocá '
+            'el mapa.',
+      PermisoUbicacion.denegadoParaSiempre =>
+        'No tenemos permiso para usar tu ubicación. Podés darlo en Ajustes, '
+            'o tocá el mapa.',
+      PermisoUbicacion.denegado =>
+        'Sin permiso no podemos usar tu ubicación. Tocá el mapa donde vivís.',
+      PermisoUbicacion.concedido =>
+        'No pudimos encontrar tu ubicación. Tocá el mapa donde vivís.',
+    };

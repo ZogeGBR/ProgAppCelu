@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/ficha_producto.dart';
 import '../../core/widgets/vista_mensaje.dart';
+import '../../core/widgets/vista_permiso.dart';
 import '../view_models/escaner_view_model.dart';
 
 /// Sección del dueño: "Cargar producto con una foto".
@@ -23,6 +24,16 @@ class EscanerScreen extends StatelessWidget {
         listenable: viewModel,
         builder: (context, _) => switch (viewModel.paso) {
           PasoEscaner.inicio => _Inicio(viewModel: viewModel),
+          PasoEscaner.sinPermiso => VistaPermiso(
+              icono: Icons.no_photography_outlined,
+              titulo: 'Hace falta permiso para usar la cámara.',
+              paraQue: 'La usamos solo para sacarle una foto al producto '
+                  'y armar su etiqueta.',
+              hayQueIrAAjustes: viewModel.hayQueIrAAjustes,
+              onPedir: viewModel.sacarFoto,
+              onAbrirAjustes: viewModel.abrirAjustes,
+              onAhoraNo: viewModel.empezarDeNuevo,
+            ),
           PasoEscaner.analizando => _ConFoto(
               foto: viewModel.foto,
               child: const VistaCargando(
@@ -72,6 +83,13 @@ class _Inicio extends StatelessWidget {
           'La app lee el envase y arma la etiqueta sola. '
           'Vos ponés el precio.',
           textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'La primera vez el celular te va a pedir permiso para usar la '
+          'cámara.',
+          textAlign: TextAlign.center,
+          style: tema.textTheme.bodySmall,
         ),
         const SizedBox(height: 32),
         FilledButton.icon(
@@ -223,6 +241,32 @@ class _Revision extends StatelessWidget {
               if (ficha.descripcion.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Text(ficha.descripcion, style: tema.textTheme.bodyMedium),
+              ],
+              if (viewModel.errorAlGuardar case final error?) ...[
+                const SizedBox(height: 16),
+                Card(
+                  color: tema.colorScheme.errorContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: tema.colorScheme.onErrorContainer,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            error,
+                            style: TextStyle(
+                              color: tema.colorScheme.onErrorContainer,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
               const SizedBox(height: 24),
               FilledButton.icon(

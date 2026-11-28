@@ -51,6 +51,9 @@ class RepartoViewModel extends ChangeNotifier {
   Posicion? _posicion;
   bool _sinConexion = false;
   bool _entregando = false;
+  bool _pidiendoPermiso = false;
+  PermisoUbicacion _permiso = PermisoUbicacion.concedido;
+  PedidoReparto? _esperandoPermiso;
   StreamSubscription<Posicion>? _suscripcion;
   bool _descartado = false;
 
@@ -59,6 +62,10 @@ class RepartoViewModel extends ChangeNotifier {
   PedidoReparto? get actual => _actual;
   Posicion? get posicion => _posicion;
   bool get entregando => _entregando;
+
+  /// El permiso se negó para siempre o el GPS está apagado: la pregunta
+  /// del sistema ya no sirve y hay que ir a Ajustes.
+  bool get hayQueIrAAjustes => _permiso.hayQueIrAAjustes;
 
   /// La última posición no llegó al servidor (se reintenta con la próxima).
   bool get sinConexion => _sinConexion;
@@ -75,21 +82,30 @@ class RepartoViewModel extends ChangeNotifier {
 
   /// Pide permiso de ubicación y empieza a mandar la posición.
   Future<void> empezar(PedidoReparto pedido) async {
+    if (_pidiendoPermiso) return; // Doble toque en "Llevar este pedido".
+    _pidiendoPermiso = true;
+    _esperandoPermiso = pedido;
     final PermisoUbicacion permiso;
     try {
       permiso = await _repositorio.pedirPermiso();
     } on Exception {
+      _permiso = PermisoUbicacion.denegado;
       _cambiar(PasoReparto.sinPermiso);
       return;
+    } finally {
+      _pidiendoPermiso = false;
     }
     if (_descartado) return;
+    _permiso = permiso;
 
     switch (permiso) {
-      case PermisoUbicacion.denegado:
+      case PermisoUbicacion.denegado ||
+            PermisoUbicacion.denegadoParaSiempre:
         _cambiar(PasoReparto.sinPermiso);
       case PermisoUbicacion.gpsApagado:
         _cambiar(PasoReparto.gpsApagado);
       case PermisoUbicacion.concedido:
+        _esperandoPermiso = null;
         _actual = pedido;
         _posicion = null;
         _sinConexion = false;
@@ -99,6 +115,23 @@ class RepartoViewModel extends ChangeNotifier {
               onError: (Object _) => _marcarSinConexion(),
             );
         _cambiar(PasoReparto.repartiendo);
+    }
+  }
+
+  /// "Dar permiso" en la pantalla de permiso: vuelve a intentar con el
+  /// mismo pedido (sirve también al volver de Ajustes).
+  Future<void> reintentarPermiso() async {
+    final pedido = _esperandoPermiso;
+    if (pedido == null) return cargar();
+    await empezar(pedido);
+  }
+
+  /// Abre los Ajustes que corresponden: los de la app o los del GPS.
+  Future<void> abrirAjustes() async {
+    try {
+      await _repositorio.abrirAjustes(_permiso);
+    } on Exception {
+      // Si no se abren, el texto de la pantalla dice dónde están.
     }
   }
 

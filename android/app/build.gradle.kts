@@ -17,6 +17,24 @@ if (archivoFirma.exists()) {
     propiedadesFirma.load(FileInputStream(archivoFirma))
 }
 
+// Lo que se pasó con --dart-define / --dart-define-from-file. Flutter se lo
+// entrega a Gradle en la propiedad "dart-defines" (cada uno en base64).
+val dartDefines: Map<String, String> =
+    (project.findProperty("dart-defines") as String?)
+        ?.split(",")
+        ?.filter { it.isNotBlank() }
+        ?.map { String(java.util.Base64.getDecoder().decode(it)) }
+        ?.mapNotNull { definicion ->
+            val partes = definicion.split("=", limit = 2)
+            if (partes.size == 2) partes[0] to partes[1] else null
+        }
+        ?.toMap()
+        ?: emptyMap()
+
+// http sin cifrar solo para un backend http (la PC en el mismo Wi-Fi).
+// La demo y el servidor publicado (https) no lo necesitan.
+val permitirHttp = dartDefines["URL_BACKEND"]?.startsWith("http://") ?: false
+
 android {
     namespace = "com.freshmarket.freshmarket_app"
     // 37 o más: lo exige flutter_local_notifications 23 (notificaciones).
@@ -43,6 +61,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["permitirHttp"] = permitirHttp.toString()
     }
 
     signingConfigs {

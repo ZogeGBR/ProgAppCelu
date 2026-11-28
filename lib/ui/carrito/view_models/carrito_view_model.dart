@@ -44,6 +44,8 @@ class CarritoViewModel extends ChangeNotifier {
   late final StreamSubscription<Pedido>? _suscripcion;
   final List<ItemCarrito> _items = [];
   int _proximoNumero = primerNumeroDePedido;
+  bool _restaurando = false;
+  bool _descartado = false;
 
   List<ItemCarrito> get items => List.unmodifiable(_items);
 
@@ -63,14 +65,18 @@ class CarritoViewModel extends ChangeNotifier {
   /// sesión, no lo pisa. Un error al leer no frena la app.
   Future<void> restaurar() async {
     final repositorio = _repositorio;
-    if (repositorio == null) return;
+    if (repositorio == null || _restaurando) return;
+    _restaurando = true;
     try {
       final guardados = await repositorio.cargar();
-      if (guardados.isEmpty || _items.isNotEmpty) return;
+      // Mientras se leía el disco pudo cerrarse la app o agregar algo.
+      if (_descartado || guardados.isEmpty || _items.isNotEmpty) return;
       _items.addAll(guardados);
-      notifyListeners();
+      _avisar();
     } on Exception {
       // Sin carrito guardado: se empieza de cero.
+    } finally {
+      _restaurando = false;
     }
   }
 
@@ -119,7 +125,7 @@ class CarritoViewModel extends ChangeNotifier {
             item.copiarCon(cantidad: item.cantidad + nuevo.cantidad);
       }
     }
-    notifyListeners();
+    _avisar();
   }
 
   /// Agrega un producto. Si ya estaba, suma uno a la cantidad.
@@ -131,7 +137,7 @@ class CarritoViewModel extends ChangeNotifier {
       final item = _items[indice];
       _items[indice] = item.copiarCon(cantidad: item.cantidad + 1);
     }
-    notifyListeners();
+    _avisar();
   }
 
   /// Resta uno a la cantidad; si llega a 0, saca el producto.
@@ -145,7 +151,7 @@ class CarritoViewModel extends ChangeNotifier {
     } else {
       _items[indice] = item.copiarCon(cantidad: item.cantidad - 1);
     }
-    notifyListeners();
+    _avisar();
   }
 
   /// Saca el producto entero, sin importar la cantidad.
@@ -153,12 +159,12 @@ class CarritoViewModel extends ChangeNotifier {
     final indice = _indiceDe(producto);
     if (indice < 0) return;
     _items.removeAt(indice);
-    notifyListeners();
+    _avisar();
   }
 
   void vaciarCarrito() {
     _items.clear();
-    notifyListeners();
+    _avisar();
   }
 
   /// Arma un pedido con una copia de los ítems, SIN vaciar el carrito:
@@ -179,8 +185,15 @@ class CarritoViewModel extends ChangeNotifier {
   int _indiceDe(Producto producto) =>
       _items.indexWhere((item) => item.producto.id == producto.id);
 
+  /// Como notifyListeners(), pero nunca después de dispose(): un Future que
+  /// termina tarde no puede avisarle a una pantalla que ya no existe.
+  void _avisar() {
+    if (!_descartado) notifyListeners();
+  }
+
   @override
   void dispose() {
+    _descartado = true;
     unawaited(_suscripcion?.cancel());
     super.dispose();
   }

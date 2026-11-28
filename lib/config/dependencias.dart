@@ -36,17 +36,21 @@ import '../data/services/sesion_service.dart';
 import '../data/services/ubicacion_service.dart';
 import '../domain/politicas/politicas.dart';
 
-/// Configuración que llega al compilar con `--dart-define`.
+/// Configuración que llega al compilar con `--dart-define-from-file`
+/// (ver config/README.md):
 ///
 /// ```
-/// flutter run --dart-define=URL_BACKEND=http://10.0.2.2:3000
+/// flutter run --dart-define-from-file=config/local.json
 /// ```
 ///
-/// Sin URL_BACKEND la app arranca en modo demo (todo simulado).
-/// Ninguna clave secreta va acá: las de Mercado Pago y de la IA viven
-/// solo en el backend.
+/// Sin URL_BACKEND la app arranca en modo demo. Ninguna clave secreta va
+/// acá: las de Mercado Pago, Gemini y Firebase viven solo en el backend.
 abstract final class AppConfig {
   static const urlBackend = String.fromEnvironment('URL_BACKEND');
+
+  /// true: la foto la lee Gemini en el servidor. Por defecto se lee en el
+  /// celular con ML Kit (sin internet y sin depender de una clave).
+  static const iaEnServidor = bool.fromEnvironment('IA_EN_SERVIDOR');
 
   static bool get usaBackend => urlBackend.isNotEmpty;
 }
@@ -130,7 +134,11 @@ class Dependencias {
       ),
       etiquetado: EtiquetadoRepository(
         camara: CamaraServiceImagePicker(),
-        etiquetado: EtiquetadoServiceHttp(api),
+        // En el celular, ML Kit; Gemini del servidor solo si se pidió (o
+        // en la web, donde ML Kit no existe).
+        etiquetado: AppConfig.iaEnServidor || !politicas.esCelular
+            ? EtiquetadoServiceHttp(api)
+            : EtiquetadoServiceDispositivo(),
       ),
       pago: PagoRepository(
         service: PagoServiceHttp(api),

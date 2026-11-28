@@ -101,4 +101,13 @@ void main() {
     expect(viewModel.paso, PasoRecuperacion.pedirEmail);
     expect(viewModel.error, ErrorRecuperacion.sinConexion);
   });
+
+  test('dos toques en "Mandar código" mandan un solo mail', () async {
+    await Future.wait([
+      viewModel.enviarCodigo('ceferino@x.com'),
+      viewModel.enviarCodigo('ceferino@x.com'),
+    ]);
+
+    expect(service.codigosPedidos, hasLength(1));
+  });
 }

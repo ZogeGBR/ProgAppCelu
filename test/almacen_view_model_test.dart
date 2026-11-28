@@ -85,4 +85,16 @@ void main() {
     expect(viewModel.fallo, isTrue);
     expect(viewModel.productos.first.precio, 3800);
   });
+
+  test('dos toques seguidos guardan un solo cambio', () async {
+    final yerbaCargada = viewModel.productos.first;
+
+    await Future.wait([
+      viewModel.cambiarPrecio(yerbaCargada, '4200'),
+      viewModel.cambiarPrecio(yerbaCargada, '4300'),
+    ]);
+
+    expect(service.productos.first['precio'], 4200);
+    expect(viewModel.guardando, isFalse);
+  });
 }

@@ -98,4 +98,32 @@ void main() {
     expect(viewModel.sinGps, isTrue);
     expect(viewModel.punto, isNull);
   });
+
+  test('sin permiso para siempre ofrece Ajustes de la app', () async {
+    gps.permiso = PermisoUbicacion.denegadoParaSiempre;
+
+    await viewModel.usarMiUbicacion();
+    expect(viewModel.hayQueIrAAjustes, isTrue);
+
+    await viewModel.abrirAjustes();
+    expect(gps.ajustesAbiertos, ['app']);
+  });
+
+  test('con el GPS apagado ofrece los Ajustes de ubicación', () async {
+    gps.permiso = PermisoUbicacion.gpsApagado;
+
+    await viewModel.usarMiUbicacion();
+    await viewModel.abrirAjustes();
+
+    expect(viewModel.buscandoGps, isFalse);
+    expect(gps.ajustesAbiertos, ['ubicacion']);
+  });
+
+  test('si se negó una vez, no manda a Ajustes', () async {
+    gps.permiso = PermisoUbicacion.denegado;
+
+    await viewModel.usarMiUbicacion();
+
+    expect(viewModel.hayQueIrAAjustes, isFalse);
+  });
 }

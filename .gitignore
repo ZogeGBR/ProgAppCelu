@@ -48,3 +48,7 @@ app.*.map.json
 android/key.properties
 *.jks
 *.keystore
+
+# Configuración de la app por entorno (ver config/README.md). local.json
+# tiene la IP de la PC de cada uno: no se comparte.
+config/local.json

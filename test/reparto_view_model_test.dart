@@ -55,6 +55,40 @@ void main() {
     expect(ubicacion.hayQuienEscuche, isFalse);
   });
 
+  test('si lo negó para siempre, ofrece Ajustes de la app', () async {
+    await viewModel.cargar();
+    ubicacion.permiso = PermisoUbicacion.denegadoParaSiempre;
+
+    await viewModel.empezar(viewModel.pedidos.single);
+    expect(viewModel.paso, PasoReparto.sinPermiso);
+    expect(viewModel.hayQueIrAAjustes, isTrue);
+
+    await viewModel.abrirAjustes();
+    expect(ubicacion.ajustesAbiertos, ['app']);
+  });
+
+  test('con el GPS apagado abre los Ajustes de ubicación', () async {
+    await viewModel.cargar();
+    ubicacion.permiso = PermisoUbicacion.gpsApagado;
+
+    await viewModel.empezar(viewModel.pedidos.single);
+    await viewModel.abrirAjustes();
+
+    expect(ubicacion.ajustesAbiertos, ['ubicacion']);
+  });
+
+  test('al volver con el permiso, sigue con el mismo pedido', () async {
+    await viewModel.cargar();
+    ubicacion.permiso = PermisoUbicacion.denegado;
+    await viewModel.empezar(viewModel.pedidos.single);
+
+    ubicacion.permiso = PermisoUbicacion.concedido;
+    await viewModel.reintentarPermiso();
+
+    expect(viewModel.paso, PasoReparto.repartiendo);
+    expect(viewModel.actual?.id, 'r-1');
+  });
+
   test('al moverse manda la posición del pedido que lleva', () async {
     await viewModel.cargar();
     await viewModel.empezar(viewModel.pedidos.single);

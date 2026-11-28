@@ -65,6 +65,7 @@ class CatalogoServiceFalso implements CatalogoService {
   Future<Map<String, dynamic>> guardarProducto(
     Map<String, dynamic> datos,
   ) async {
+    if (fallaAlGuardar) throw Exception('sin conexión');
     final nuevo = {...datos, 'id': 'nuevo-${guardados.length + 1}'};
     guardados.add(nuevo);
     return nuevo;
@@ -192,6 +193,21 @@ class UbicacionFalsa implements UbicacionService {
 
   @override
   Stream<Posicion> seguir() => _controlador.stream;
+
+  /// Qué Ajustes se abrieron: 'app' o 'ubicacion'.
+  final ajustesAbiertos = <String>[];
+
+  @override
+  Future<bool> abrirAjustes() async {
+    ajustesAbiertos.add('app');
+    return true;
+  }
+
+  @override
+  Future<bool> abrirAjustesDeUbicacion() async {
+    ajustesAbiertos.add('ubicacion');
+    return true;
+  }
 }
 
 /// Responde "Calle <lat>" y cuenta cuántas veces le preguntaron. Con
@@ -264,6 +280,23 @@ class CamaraFalsa implements CamaraService {
     final foto = perdida;
     perdida = null; // image_picker la entrega una sola vez.
     return foto;
+  }
+
+  /// Qué contesta el celular al pedir la cámara.
+  EstadoPermiso permiso = EstadoPermiso.concedido;
+  int pedidosDePermiso = 0;
+  int vecesEnAjustes = 0;
+
+  @override
+  Future<EstadoPermiso> pedirPermisoCamara() async {
+    pedidosDePermiso++;
+    return permiso;
+  }
+
+  @override
+  Future<bool> abrirAjustes() async {
+    vecesEnAjustes++;
+    return true;
   }
 }
 
@@ -390,6 +423,17 @@ class NotificacionLocalFalsa implements NotificacionLocalService {
 
   @override
   Stream<Aviso> get tocadas => _tocadas.stream;
+
+  int vecesEnAjustes = 0;
+
+  @override
+  Future<bool> estanPermitidas() async => concedePermiso;
+
+  @override
+  Future<bool> abrirAjustes() async {
+    vecesEnAjustes++;
+    return true;
+  }
 }
 
 /// Anota lo que la app le pidió al backend. Con [falla], tira error como
