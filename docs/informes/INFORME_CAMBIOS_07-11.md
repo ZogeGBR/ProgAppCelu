@@ -10,8 +10,8 @@ García Badiola, Zoe — Lopez, Matias — Morichetti Ramal, Ignacio
 > Kit en el celular), la cámara maneja sus errores con `ErrorDeFoto`, el
 > tope es de **100 pedidos por día y por minuto** y hay **200** pruebas de la
 > app y 52 del backend. El estado actual está en
-> [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) y
-> [`docs/AUDITORIA_FINAL.md`](docs/AUDITORIA_FINAL.md).
+> [`../ARQUITECTURA.md`](../ARQUITECTURA.md) y
+> [`../AUDITORIA_FINAL.md`](../AUDITORIA_FINAL.md).
 
 Cuando le mostramos la app, la profesora marcó qué faltaba. Este informe
 cuenta **qué se hizo con cada punto, por qué se hizo así y cómo**, más lo
@@ -24,9 +24,9 @@ que se corrigió al revisar el código y cómo se comprobó que todo anda.
 | Recuperar la clave | Ya estaba hecho por Zoe (06-11): código de 6 números por email. Se **corrió y verificó** (no se había podido probar) | `lib/ui/sesion/`, `backend/src/recuperacion.js` |
 | Ojito para ver la contraseña | Ya estaba hecho por Zoe (`CampoClave`). Verificado con una prueba de pantalla | `lib/ui/core/widgets/campo_clave.dart` |
 | **Usar mejor el Observer en todo el código** | El Observer ahora se usa **también entre la capa de datos y los ViewModels**: los repositorios publican sus cambios y los ViewModels se suscriben. Se eliminaron los 5 callbacks que encadenaban ViewModels. En el backend, un `EventEmitter` avisa los cambios de los pedidos | Sección 2 |
-| **Usar y entender mejor los patrones** | Guía para el oral con cada patrón explicado sobre el código, recorridos completos y preguntas probables. Informe de teoría actualizado | `docs/GUIA_PATRONES.md`, `INFORME_TEORIA_Y_PATRONES.md` |
-| **Notificaciones push con FCM** | Avisos "Nuevo pedido" (al almacén), "Tu pedido está en camino" y "Tu pedido llegó" (al cliente), con la app abierta, en segundo plano o cerrada. Al tocarlos se abre la sección. Funciona también en la demo sin backend | Sección 3, `docs/NOTIFICACIONES.md` |
-| **Pasar la app a un celular** (para la EGI) | APK de release que compila, configuración de Android para red local y notificaciones, y guía paso a paso con lo que hay que probar en el celular | Sección 4, `docs/CELULAR_REAL.md` |
+| **Usar y entender mejor los patrones** | Guía para el oral con cada patrón explicado sobre el código, recorridos completos y preguntas probables. Informe de teoría actualizado | `../GUIA_PATRONES.md`, `INFORME_TEORIA_Y_PATRONES.md` |
+| **Notificaciones push con FCM** | Avisos "Nuevo pedido" (al almacén), "Tu pedido está en camino" y "Tu pedido llegó" (al cliente), con la app abierta, en segundo plano o cerrada. Al tocarlos se abre la sección. Funciona también en la demo sin backend | Sección 3, `../NOTIFICACIONES.md` |
+| **Pasar la app a un celular** (para la EGI) | APK de release que compila, configuración de Android para red local y notificaciones, y guía paso a paso con lo que hay que probar en el celular | Sección 4, `../CELULAR_REAL.md` |
 | **Repasar bien el código** | Revisión completa: se corrieron todas las pruebas de Zoe, se encontraron y corrigieron problemas, y se sumaron 38 pruebas en la app y 10 en el backend | Secciones 5 y 6 |
 
 ## 2. Observer en todo el código
@@ -104,7 +104,7 @@ no es un aviso sino una **pregunta** ("dame el pedido armado").
 `avisos.js` **escucha** y manda los push. Los pagos no saben que existen las
 notificaciones.
 
-Diagramas: `docs/ARQUITECTURA.md` secciones 2 (flechas "observa") y 6.
+Diagramas: `../ARQUITECTURA.md` secciones 2 (flechas "observa") y 6.
 
 ## 3. Notificaciones push con FCM
 
@@ -158,7 +158,7 @@ Android `com.freshmarket.freshmarket_app`. `android/app/google-services.json`
 está en el repo (no es secreto: así cualquiera del grupo compila con push).
 La **clave del servidor** (`backend/firebase-credenciales.json`) **no** se
 sube: hay que pedírsela a Ignacio o generar otra desde la consola
-(`docs/NOTIFICACIONES.md`, sección 4).
+(`../NOTIFICACIONES.md`, sección 4).
 
 ## 4. La app en un celular real
 
@@ -174,7 +174,7 @@ sube: hay que pedírsela a Ignacio o generar otra desde la consola
 Guía con las tres formas de instalarla (APK por WhatsApp, APK con backend
 en la PC, cable USB), qué probar en el celular que el emulador no puede
 (cámara, GPS, permisos, notificaciones, segundo plano, letra grande) y qué
-faltaría para Play Store: `docs/CELULAR_REAL.md`.
+faltaría para Play Store: `../CELULAR_REAL.md`.
 
 ## 5. Revisión del código: qué se encontró y qué se hizo
 
@@ -316,22 +316,22 @@ e `InicioScreen` (sin callbacks entre ViewModels); `SeguimientoScreen`
 Google Services, AGP 9.1, Gradle 9.3.1, `compileSdk` 37); `pagos.js`, `seguimiento.js`,
 `sesiones.js`, `app.js`, `server.js` en el backend.
 
-**Documentación:** este informe, `docs/GUIA_PATRONES.md`,
-`docs/NOTIFICACIONES.md`, `docs/CELULAR_REAL.md`; actualizados
-`README.md`, `docs/ARQUITECTURA.md` (diagramas de clases, base de datos y
+**Documentación:** este informe, `../GUIA_PATRONES.md`,
+`../NOTIFICACIONES.md`, `../CELULAR_REAL.md`; actualizados
+`README.md`, `../ARQUITECTURA.md` (diagramas de clases, base de datos y
 secciones 6 y 7), `INFORME_TEORIA_Y_PATRONES.md` e `INFORME_MEJORAS.md`.
 
 > `EXPLICACION_CODIGO.md` describe la **versión 1** (pantallas `HomeScreen`,
 > `MetodoPagoScreen`): sirve como historia, pero para el código actual usar
-> `docs/GUIA_PATRONES.md` y `docs/ARQUITECTURA.md`.
+> `../GUIA_PATRONES.md` y `../ARQUITECTURA.md`.
 
 ## 8. Qué falta
 
 | Pendiente | Por qué | Quién / prioridad |
 |---|---|---|
 | Pasar la clave del servidor de Firebase a quien levante el backend en la EGI | No está en el repo (es secreta) | **Alta, antes de la EGI** |
-| Probar el APK en un celular de cada uno | Criterio F2 de la grilla (`docs/CELULAR_REAL.md`, tabla "Qué probar") | **Alta** |
+| Probar el APK en un celular de cada uno | Criterio F2 de la grilla (`../CELULAR_REAL.md`, tabla "Qué probar") | **Alta** |
 | Correo real para la recuperación (`SMTP_URL`) | Sin eso el código aparece en la consola del servidor | Alta |
 | GPS del repartidor con la pantalla apagada | Servicio en primer plano y permisos que Google Play revisa a mano | Media |
 | Cerrar las sesiones abiertas al cambiar la contraseña | Sección 5 | Baja |
-| Firma propia y publicación en Play Store | `docs/CELULAR_REAL.md`, "Publicación" | Baja |
+| Firma propia y publicación en Play Store | `../CELULAR_REAL.md`, "Publicación" | Baja |

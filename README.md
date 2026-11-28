@@ -1,145 +1,138 @@
-# FreshMarket — App de pedidos para el almacén de Don Ceferino
+# FreshMarket
 
-App **Flutter/Dart** del trabajo práctico de *Programación de Aplicaciones
-para Celulares* (ITU), a partir de la entrevista a Don Ceferino, dueño de
-FreshMarket (almacén de barrio).
+App de pedidos para el almacén de barrio de Don Ceferino, en Mendoza.
+Trabajo práctico de **Programación de Aplicaciones para Celulares** (ITU).
 
-**Versión 3:** arquitectura en capas (MVVM), mapa con el repartidor en
-bicicleta en tiempo real (sale de Gutiérrez 746 y va por las calles), carga
-de productos con una foto (la app lee el envase; el precio lo pone el
-dueño), pagos con
-Mercado Pago (débito, crédito y dinero en cuenta) o en efectivo al recibir,
-dirección de entrega, modo repartidor con GPS, administración del almacén y
-una navegación pensada para personas que no usan mucho el celular.
+**Equipo:** Zoe García Badiola · Matías Lopez · Ignacio Morichetti Ramal
 
-Además: cuentas con email y contraseña (con el **ojo** para ver lo que se
-escribe y **recuperación por código**), **dirección automática** al tocar el
-mapa (la calle real del punto) y carrito guardado en el celular
-(**SQLite**).
+| | |
+|---|---|
+| **App** | Flutter / Dart · MVVM en capas · Android (iOS necesita una Mac) |
+| **Servidor** | Node.js 22 + Express + SQLite (`backend/`) |
+| **Pagos** | Mercado Pago Checkout Pro (débito, crédito, dinero en cuenta) o efectivo |
+| **Datos sin clave** | OpenStreetMap (mapa y calle), OSRM (ruta de la bici), ML Kit (leer el envase en el celular) |
+| **Avisos** | Firebase Cloud Messaging + notificaciones locales |
+| **Pruebas** | 220 de la app (`flutter test`) · 62 del servidor (`npm test`) |
 
-**07-11:** **notificaciones push** con Firebase ("tu pedido está en camino",
-"llegó", "nuevo pedido"), **Observer también entre ViewModels y
-repositorios** (ya no se llaman entre sí con callbacks), revisión del código y
-APK para probar en un celular real.
+## Qué hace
 
-- Qué se mejoró y qué falta: [`INFORME_MEJORAS.md`](INFORME_MEJORAS.md).
-- Teoría de la materia y patrones (dónde se usa cada uno y por qué no los
-  otros): [`INFORME_TEORIA_Y_PATRONES.md`](INFORME_TEORIA_Y_PATRONES.md).
-- Diagramas de capas, de clases, de las dos bases (servidor y celular), de la
-  cámara y del recorrido de la bici: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md)
-  (también en PNG en `docs/diagramas/`).
-- **Qué se cambió el 07-11, por qué y cómo** (después de mostrarle la app a
-  la profesora): [`INFORME_CAMBIOS_07-11.md`](INFORME_CAMBIOS_07-11.md).
-- Guía para el oral (cada patrón explicado con el código):
-  [`docs/GUIA_PATRONES.md`](docs/GUIA_PATRONES.md).
-- Notificaciones push y cómo configurar Firebase:
-  [`docs/NOTIFICACIONES.md`](docs/NOTIFICACIONES.md).
-- **Teoría de cámara, persistencia y datos en la nube** (comparación con los apuntes):
-  [`docs/TEORIA_CAMARA_Y_PERSISTENCIA.md`](docs/TEORIA_CAMARA_Y_PERSISTENCIA.md).
-- **Auditoría final** (MVC, los 18 criterios y lo pedido al inicio, con evidencia):
-  [`docs/AUDITORIA_FINAL.md`](docs/AUDITORIA_FINAL.md).
-- **Desde cero hasta el APK en el celular** (instalar todo en Windows, compilar,
-  instalar y capturas para F2): [`docs/GUIA_APK_DESDE_CERO.md`](docs/GUIA_APK_DESDE_CERO.md).
-- Instalar la app en un celular real: [`docs/CELULAR_REAL.md`](docs/CELULAR_REAL.md).
+- **Cliente:** compra con el precio del día, sin crear cuenta; marca su casa
+  tocando el mapa (la app trae la calle real); paga con Mercado Pago o en
+  efectivo; sigue al repartidor en bicicleta por las calles, con avisos aunque
+  cierre la app.
+- **Dueño:** cambia precios y stock, y carga productos con una foto: la app
+  lee el envase y él pone el precio.
+- **Repartidor:** elige un pedido y la app manda su GPS hasta que lo entrega.
+- **Para personas mayores:** letra grande, botones de 56 dp, tres botones
+  abajo y mensajes sin palabras técnicas.
 
-## Presentación final y EGI
-
-- **Rúbrica, criterio por criterio, con qué mostrar y dónde está:**
-  [`docs/RUBRICA.md`](docs/RUBRICA.md).
-- **Guion de la demo y preguntas probables:**
-  [`docs/DEMO_Y_DEFENSA.md`](docs/DEMO_Y_DEFENSA.md).
-- **Firma, App Bundle y prueba interna de Play Store:**
-  [`docs/PUBLICACION.md`](docs/PUBLICACION.md).
-
-Lo nuevo: capacidades y políticas (`lib/domain/politicas/`, con funciones
-que se prenden o apagan desde el servidor), rutas con nombre, catálogo
-adaptativo (grilla en pantallas anchas), gestos con "Deshacer", aviso de
-"Sin internet", recordatorio programado del carrito, push en segundo plano,
-historial de pedidos en SQLite con "Volver a pedir", ícono, splash y firma
-de la versión release.
-
-Después de la presentación (teoría de cámara y persistencia): el **carrito
-pasó a una tabla SQLite** (`CarritoDao`) en la misma base que el historial
-(`BaseLocal`, versión 3, con migraciones); `Preferencias` usa
-`SharedPreferencesAsync` inyectado; la cámara traduce sus errores a
-`ErrorDeFoto` y recupera la foto si Android cerró la app; datos reales en la
-demo (Nominatim, OSRM y ML Kit); y el tope de **100 pedidos por día y por
-minuto** en el servidor.
-
-## Cómo correrlo
-
-### 1. Solo la app (modo demo, sin claves)
+## Cómo arrancar
 
 ```bash
 flutter pub get
-flutter run
+flutter run                                              # Demo, sin servidor
+flutter run --dart-define-from-file=config/local.json    # Real, servidor en tu PC
 ```
 
-Sin configuración no hace falta servidor propio: el catálogo y el pago son
-de ejemplo (el pago se aprueba solo), pero lo que se puede hacer gratis y sin
-claves usa **datos reales**:
+| Modo | Qué es real | Guía |
+|---|---|---|
+| **Demo** | Mapa, calle, ruta de la bici, cámara y lectura de la foto. Pago y pedidos simulados | Abajo |
+| **Real en la PC** | Todo: catálogo, pagos (Mercado Pago de prueba), pedidos, GPS del repartidor, sesiones, mails | [`docs/MODO_REAL.md`](docs/MODO_REAL.md) |
+| **Real publicado** | Todo, con el servidor en Render (https) | [`docs/MODO_REAL.md`](docs/MODO_REAL.md) |
+
+En VS Code: **Ejecutar y depurar** (F5) ofrece los tres modos
+(`.vscode/launch.json`). La configuración de cada uno está en
+[`config/`](config/README.md).
+
+**Permisos:** la app pide en el momento de usarlos la **cámara** (cargar un
+producto), la **ubicación** (repartir o "Usar mi ubicación") y las
+**notificaciones**. Si se niegan, explica para qué sirven; si se niegan
+para siempre, ofrece abrir **Ajustes**.
+
+### Demo
+
+Sin servidor propio: el catálogo y el pago son de ejemplo (el pago se aprueba
+solo), pero lo que se puede hacer gratis y sin claves usa **datos reales**:
 
 | Qué | Cómo | Sin internet |
 | --- | --- | --- |
 | La calle del punto que se toca en el mapa | Nominatim (OpenStreetMap), desde el celular | Se escribe a mano |
 | La bici del repartidor | Sale del almacén (**Gutiérrez 746, Ciudad de Mendoza**) y va **por las calles** (ruta de OSRM), animada | Va en línea recta |
 | Cargar un producto con una foto | ML Kit **en el celular**: lee el texto del envase y reconoce lo que se ve. El precio lo pone el dueño | Funciona igual (no usa internet) |
-| Cámara y GPS | Los del celular | — |
+| Cámara y GPS | Los del celular, con su permiso | — |
 
 Para entrar como dueño o repartidor: ícono del almacén arriba a la derecha en
 "Comprar", email `dueno@freshmarket.com` o `repartidor@freshmarket.com`,
 contraseña `freshmarket`. En "¿Olvidaste tu contraseña?" el código de la demo
 es `123456`.
 
-### 2. App + backend (pagos y mapa reales)
+### Real
 
 ```bash
 cd backend
 npm install
-cp .env.example .env      # completar las claves (ver abajo)
-node --env-file=.env src/server.js
+cp .env.example .env      # completar (ver la tabla y docs/MODO_REAL.md)
+npm run dev
 ```
 
-En otra terminal, desde la raíz del proyecto:
+En otra terminal, desde la raíz:
 
 ```bash
-# Emulador de Android: 10.0.2.2 es "localhost" de la PC.
-flutter run --dart-define=URL_BACKEND=http://10.0.2.2:3000
+cp config/local.example.json config/local.json   # poner la IP de la PC
+flutter run --dart-define-from-file=config/local.json
 ```
 
-| Variable (`backend/.env`) | Para qué | Sin ella |
+Con `MODO=produccion` el servidor **no arranca** si falta algo necesario para
+clientes reales (`backend/src/configuracion.js`) y no simula nada.
+
+| Variable (`backend/.env`) | Para qué | Sin ella (solo en demo) |
 |---|---|---|
-| `MP_ACCESS_TOKEN` | Crear pagos reales en Mercado Pago (usar credenciales **de prueba** para desarrollar) | Pago simulado: se abre una página que lo aprueba |
+| `MODO` | `produccion`: nada simulado y se exige lo obligatorio | Demo: lo que falta se simula |
+| `MP_ACCESS_TOKEN` | Crear pagos en Mercado Pago (credenciales **de prueba** para desarrollar) | Pago simulado |
+| `MP_SANDBOX` | `true` con credenciales de prueba | — |
 | `MP_WEBHOOK_SECRET` | Validar la firma de los avisos de Mercado Pago | No se valida la firma |
 | `URL_PUBLICA` | URL **https** del backend, para que Mercado Pago avise y vuelva a la app | La app igual consulta el estado cada 3 s |
-| `GEMINI_API_KEY` | Reconocer productos con IA (Google AI Studio) | Etiqueta de ejemplo |
-| `DUENO_EMAIL` y `DUENO_CLAVE` | Crear la cuenta del dueño la **primera vez** que arranca (contraseña de 8 caracteres o más). Después se cambia desde la app | Nadie puede entrar como dueño |
-| `REPARTIDOR_EMAIL` y `REPARTIDOR_CLAVE` | Igual, para el repartidor | Nadie puede entrar como repartidor |
-| `SMTP_URL` | Mandar por email el código para recuperar la contraseña (por ej. `smtps://usuario:clave@smtp.gmail.com:465`) | El código aparece en la consola del servidor |
-| `GOOGLE_MAPS_API_KEY` | Buscar la dirección de un punto del mapa con Google | Se usa Nominatim (OpenStreetMap), gratis |
-| `CONTACTO_MAPAS` | Email o web que Nominatim pide para identificar la app | Se manda un nombre genérico |
-| `GEOCODIFICACION` | `simulado` para trabajar sin internet | `nominatim` |
-| `SECRETO_SESION` | Firmar las sesiones | Se genera al arrancar: hay que volver a ingresar en cada reinicio |
-| `SIMULAR_REPARTO` | `true` o `false`: simular al repartidor mientras no mande su GPS | Se simula solo si Mercado Pago también está simulado |
-| `RUTA_BD` | Archivo de la base de datos (SQLite) | `freshmarket.db` |
-| `FIREBASE_CREDENCIALES` | Ruta al JSON de la cuenta de servicio de Firebase, para mandar notificaciones push (ver `docs/NOTIFICACIONES.md`). **Secreto** | Los avisos se escriben en la consola del servidor |
+| `DUENO_EMAIL`, `DUENO_CLAVE` | Cuenta del dueño, creada la **primera vez** que arranca (8 caracteres o más) | Nadie entra como dueño |
+| `REPARTIDOR_EMAIL`, `REPARTIDOR_CLAVE` | Igual, para el repartidor | Nadie entra como repartidor |
+| `SMTP_URL` | Mandar el código para recuperar la contraseña | El código aparece en la consola |
+| `CONTACTO_MAPAS` | Email que Nominatim pide para identificar la app | Nombre genérico |
+| `SECRETO_SESION` | Firmar las sesiones (32 caracteres o más) | Se genera al arrancar |
+| `GEMINI_API_KEY` | Leer la foto en el servidor (opcional: la app usa ML Kit) | Etiqueta de ejemplo (demo) o 503 (producción) |
+| `FIREBASE_CREDENCIALES` | Push con la app cerrada (ver `docs/NOTIFICACIONES.md`). **Secreto** | Avisos en la consola |
+| `GOOGLE_MAPS_API_KEY` | Buscar la calle con Google | Nominatim, gratis |
+| `GEOCODIFICACION` | `simulado` para trabajar sin internet (no en producción) | `nominatim` |
+| `SIMULAR_REPARTO` | `true` o `false` (no en producción) | Se simula si Mercado Pago también |
+| `RUTA_BD` | Archivo de la base SQLite | `freshmarket.db` |
+| `MAX_PEDIDOS_POR_DIA`, `MAX_PEDIDOS_POR_MINUTO` | Tope de pedidos | 100 y 100 |
 
 Hace falta **Node 22.13 o más nuevo**, que ya trae SQLite. El esquema de la
 base está en [`backend/sql/schema.sql`](backend/sql/schema.sql) y los datos
-iniciales en [`backend/sql/seed.sql`](backend/sql/seed.sql). La base se crea
-sola al arrancar, o a mano con `cd backend && npm run bd:crear`.
+iniciales en [`backend/sql/seed.sql`](backend/sql/seed.sql).
 
-> **Seguridad:** ninguna clave va en la app Flutter. La app solo conoce
-> `URL_BACKEND`. El backend recalcula el total con sus propios precios,
-> así que nadie puede pagar menos modificando la app.
+> **Seguridad:** ninguna clave va en la app Flutter: solo conoce
+> `URL_BACKEND`. El backend recalcula el total con sus propios precios, así
+> que nadie puede pagar menos modificando la app.
 
-### Pruebas y calidad
+## Documentación
+
+Índice completo: [`docs/README.md`](docs/README.md). Lo más usado:
+
+| Documento | Qué tiene |
+|---|---|
+| [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Capas, clases, las dos bases, cámara y recorrido, con diagramas |
+| [`docs/MODO_REAL.md`](docs/MODO_REAL.md) | Real en la PC y publicado en Render, paso a paso |
+| [`docs/GUIA_APK_DESDE_CERO.md`](docs/GUIA_APK_DESDE_CERO.md) | Instalar todo en Windows y llevar el APK al celular |
+| [`docs/AUDITORIA_FINAL.md`](docs/AUDITORIA_FINAL.md) | Los 18 criterios y lo pedido, con evidencia |
+| [`docs/DEMO_Y_DEFENSA.md`](docs/DEMO_Y_DEFENSA.md) | Recorrido de la app y preguntas probables |
+| [`CLAUDE.md`](CLAUDE.md) | Reglas del equipo para trabajar en el repo (también las lee Claude) |
+
+## Pruebas y calidad
 
 ```bash
 dart format lib test
 flutter analyze
-flutter test           # app: 200 pruebas (ViewModels con fakes, Observer, avisos, pantallas, SQLite)
-cd backend && npm test # backend: 52 pruebas
+flutter test           # app: 220 pruebas (ViewModels con fakes, Observer, avisos, permisos, pantallas, SQLite)
+cd backend && npm test # backend: 62 pruebas (incluye el modo producción)
 node scripts/carga.mjs 100   # (desde backend/) prueba de carga: 100 clientes a la vez
 ```
 
@@ -206,7 +199,7 @@ backend/                         ← Node + Express + SQLite (pagos, IA, reparto
 ├── sql/                         ← schema.sql y seed.sql
 docs/                            ← ARQUITECTURA, TEORIA_CAMARA_Y_PERSISTENCIA, AUDITORIA_FINAL,
                                    GUIA_APK_DESDE_CERO, NOTIFICACIONES, GUIA_PATRONES y diagramas
-test/          (24 archivos)     ← 200 pruebas con fakes (sin internet; SQLite en memoria)
+test/          (24 archivos)     ← 220 pruebas con fakes (sin internet; SQLite en memoria)
 ```
 
 ```
@@ -260,4 +253,4 @@ Vista (Screen)  ──llama comandos──▶  ViewModel (ChangeNotifier)
 | "Saber en todo momento en qué estado está el pedido" (también con la app cerrada) | Notificaciones push: `NotificacionesRepository` + `backend/src/avisos.js` (`docs/NOTIFICACIONES.md`) |
 | Cargar productos sin saber de tecnología | `ui/escaner`: la foto se lee en el celular con ML Kit (`etiquetado_dispositivo_service.dart`) o en el servidor con Gemini (`backend/src/ia.js`); la app propone nombre y categoría y **el precio lo pone el dueño** |
 | Que sea fácil para clientes mayores | `ui/inicio` (barra de 3 botones) + `ui/core/tema.dart` |
-| 5.000 pedidos simultáneos en Nochebuena, sin pagar servidores | **Incompatibles.** Un almacén de barrio recibe hasta unos **100 pedidos por día** (el límite real son los repartidores en bici). El servidor se dimensiona para eso: **100 por día y 100 por minuto** (`backend/src/cupo.js`), probado sin errores, y alcanza un servidor chico y barato. Pasado el tope, la app avisa con un mensaje claro y no cobra nada. Ver `INFORME_MEJORAS.md`, "Prueba de carga" |
+| 5.000 pedidos simultáneos en Nochebuena, sin pagar servidores | **Incompatibles.** Un almacén de barrio recibe hasta unos **100 pedidos por día** (el límite real son los repartidores en bici). El servidor se dimensiona para eso: **100 por día y 100 por minuto** (`backend/src/cupo.js`), probado sin errores, y alcanza un servidor chico y barato. Pasado el tope, la app avisa con un mensaje claro y no cobra nada. Ver `docs/informes/INFORME_MEJORAS.md`, "Prueba de carga" |

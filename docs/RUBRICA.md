@@ -10,14 +10,14 @@ en el código y **qué prueba** lo respalda. Escala: 3 Logrado · 2 En proceso
 
 | | Criterio | Qué mostrar en la defensa | Dónde está | Pruebas |
 |---|---|---|---|---|
-| **A1** | Alcance y respuesta al cliente | La tabla "De la entrevista al código" del README: cada pedido de Don Ceferino resuelto o justificado (los 5.000 pedidos simultáneos sin servidores no se pueden cumplir; se dimensionó para **100 por día y 100 por minuto**, con el tope en el servidor y un mensaje claro en la app) | `README.md`, `INFORME_MEJORAS.md`, `backend/src/cupo.js` | `cupo.test.js`, "tope de 100 pedidos" en `pago_view_model_test.dart`, `backend/scripts/carga.mjs` |
+| **A1** | Alcance y respuesta al cliente | La tabla "De la entrevista al código" del README: cada pedido de Don Ceferino resuelto o justificado (los 5.000 pedidos simultáneos sin servidores no se pueden cumplir; se dimensionó para **100 por día y 100 por minuto**, con el tope en el servidor y un mensaje claro en la app) | `README.md`, `docs/informes/INFORME_MEJORAS.md`, `backend/src/cupo.js` | `cupo.test.js`, "tope de 100 pedidos" en `pago_view_model_test.dart`, `backend/scripts/carga.mjs` |
 | **B1** | Interfaz: widgets y composición | Widgets propios reutilizables: `VistaMensaje`, `CampoClave`, `SelectorCantidad`, `ProductoCard`, `AvisoSinInternet`, `HistorialDePedidos`. Tema accesible (letra grande, botones de 56 dp). Logo propio declarado en `assets` | `lib/ui/core/`, `lib/ui/*/widgets/` | `widget_test.dart`, `presentacion_final_test.dart` |
 | **B2** | Estado y ciclo de vida | `StatefulWidget` con `initState` (controllers, listeners), `didUpdateWidget` (mapa que sigue a la bici) y `dispose` (todo se cierra). Estado de la app en ViewModels; estado de la vista (el ojo de la contraseña) en el `State` | `campo_clave.dart`, `mapa_repartidor.dart`, `elegir_ubicacion_screen.dart`, `main.dart` | todas las de pantallas |
 | **B3** | Interacción y navegación | **Rutas con nombre** (`Rutas` + `onGenerateRoute`), `NavigationBar` + `IndexedStack`, pantallas que devuelven resultado (el mapa devuelve la dirección), `PopScope` durante el pago. **Gestos**: mantener apretado un producto, deslizar un renglón del carrito (con "Deshacer"), tirar para recargar | `lib/ui/core/rutas.dart`, `main.dart`, `catalogo_screen.dart`, `carrito_screen.dart` | `presentacion_final_test.dart` |
 | **B4** | Configuración multiplataforma | `namespace`/`applicationId` propios, permisos en `AndroidManifest.xml` e `Info.plist` con el **motivo** de cada uno, ícono adaptativo (`flutter_launcher_icons`), splash (`flutter_native_splash`), nombre "FreshMarket" en Android e iOS, versión `1.1.0+2`, **diseño adaptativo** (grilla desde 840 de ancho) | `pubspec.yaml`, `android/`, `ios/Runner/Info.plist`, `assets/icono/` | grilla: `presentacion_final_test.dart` |
 | **C1** | Arquitectura en capas | Diagrama de capas y de clases. Reglas verificables: ninguna vista habla con la red, ningún ViewModel importa `material.dart` ni servicios, ningún ViewModel llama a otro (se observan repositorios) | `docs/ARQUITECTURA.md`, `docs/diagramas/` | `observer_test.dart` |
 | **C2** | Código limpio y herramientas | Nombres en español consistentes, constantes con nombre, `enum` en vez de números, `switch` de expresión, comentarios que explican el porqué. `dart format`, `flutter analyze` con lints extra (`unawaited_futures`, `use_build_context_synchronously`) | `analysis_options.yaml`, README "Convenciones" | `flutter analyze` sin avisos |
-| **C3** | Refactoring | Pruebas de caracterización antes de reorganizar; refactorings nombrados (callbacks → Observer; `confirmarPedido` → `armarPedido` + vaciar; `PermisoUbicacion` al dominio; token privado; rutas con nombre) | `test/caracterizacion_test.dart`, `INFORME_MEJORAS.md`, `INFORME_CAMBIOS_07-11.md` | caracterización |
+| **C3** | Refactoring | Pruebas de caracterización antes de reorganizar; refactorings nombrados (callbacks → Observer; `confirmarPedido` → `armarPedido` + vaciar; `PermisoUbicacion` al dominio; token privado; rutas con nombre) | `test/caracterizacion_test.dart`, `docs/informes/INFORME_MEJORAS.md`, `docs/informes/INFORME_CAMBIOS_07-11.md` | caracterización |
 | **C4** | Pruebas | ViewModels con fakes, pantallas completas, políticas con `debugDefaultTargetPlatformOverride`, SQLite real en memoria (`sqflite_common_ffi`) con migraciones de la v1 a la v3, preferencias en memoria (`InMemorySharedPreferencesAsync`), cámara con una falsa, backend con `node --test` | `test/`, `backend/test/` | `flutter test` (200), `npm test` (52) |
 | **D1** | Capacidades y políticas | Clase `Politicas` con getters de negocio (`puedeSacarFotos`, `permitePagoEnEfectivo`...), `defaultTargetPlatform`/`kIsWeb`, inyectada por constructor. **Tres chequeos**: al compilar, al ejecutar, desde el servidor (`GET /funciones`, apagar el efectivo con `FUNCIONES_APAGADAS`) | `lib/domain/politicas/politicas.dart`, `backend/src/app.js` | `politicas_test.dart`, `funciones.test.js`, "si el servidor apaga el efectivo" |
 | **D2** | Future y async/await | `try/catch/finally`, `timeout` con política por defecto, `Future.wait` en el arranque, `context.mounted` después de cada `await`, respuestas viejas descartadas al tocar el mapa | `funciones_repository.dart`, `historial_view_model.dart`, `main.dart`, `elegir_ubicacion_view_model.dart` | `politicas_test.dart` (timeout), `elegir_ubicacion_view_model_test.dart` |
@@ -30,6 +30,12 @@ en el código y **qué prueba** lo respalda. Escala: 3 Logrado · 2 En proceso
 | **G1** | Demo y defensa | Recorrido de la app, plan B sin internet y 16 preguntas probables con su respuesta | `docs/DEMO_Y_DEFENSA.md` | ensayo |
 
 ## Resultados
+
+**28/11** (permisos, ciclo de vida de los Future y modo real):
+
+- `npm test` (backend): **62/62** (10 nuevas del modo producción).
+- `flutter test`: 220 pruebas (20 nuevas). Correr `flutter analyze` y
+  `flutter test` en la PC antes de unir la rama `version-real` a `main`.
 
 **25/11** (después de los cambios de cámara y persistencia):
 
@@ -60,5 +66,5 @@ dart run flutter_native_splash:create    # pantalla de arranque
 dart format lib test
 flutter analyze                          # tiene que dar 0 avisos
 flutter test                             # todo en verde
-cd backend && npm install && npm test    # 52/52
+cd backend && npm install && npm test    # 62/62
 ```

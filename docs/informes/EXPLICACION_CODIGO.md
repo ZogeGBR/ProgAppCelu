@@ -6,9 +6,9 @@ Guía archivo por archivo del proyecto. Explica qué hace cada archivo, cómo se
 > archivo por archivo la **versión 2** (carpetas `models/`, `providers/`,
 > `screens/`, `widgets/`, `utils/`). Los conceptos de Flutter siguen valiendo,
 > pero la app final está organizada en capas (MVVM). **Para la versión que se
-> presenta, leer primero [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md)**
+> presenta, leer primero [`../ARQUITECTURA.md`](../ARQUITECTURA.md)**
 > (cada clase en su capa, con diagramas) y
-> [`docs/TEORIA_CAMARA_Y_PERSISTENCIA.md`](docs/TEORIA_CAMARA_Y_PERSISTENCIA.md).
+> [`../TEORIA_CAMARA_Y_PERSISTENCIA.md`](../TEORIA_CAMARA_Y_PERSISTENCIA.md).
 >
 > Dónde quedó cada cosa de la V2:
 >
@@ -972,7 +972,7 @@ en la versión final.
 4. **El número de pedido y el carrito se perdían al cerrar la app.**
    **Resuelto:** el número lo da el servidor; el carrito se guarda en
    **SQLite** (tabla `carrito`, `CarritoDao`) y el pedido en curso en
-   `SharedPreferencesAsync` (`Preferencias`). Ver `docs/ARQUITECTURA.md`,
+   `SharedPreferencesAsync` (`Preferencias`). Ver `../ARQUITECTURA.md`,
    sección 8.
 5. **El catálogo era fijo.** **Resuelto:** viene del backend y el dueño
    cambia precios desde "Mi almacén".

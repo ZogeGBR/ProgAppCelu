@@ -50,7 +50,7 @@ pantalla se entere:
 
 | Modo | Cuándo | Qué servicios usa |
 |---|---|---|
-| **Con servidor** | `--dart-define=URL_BACKEND=...` | Los `...Http` (catálogo, pago, seguimiento, sesión, foto con Gemini, dirección con caché) contra el backend propio |
+| **Real** (en la PC o publicado) | `--dart-define-from-file=config/local.json` o `config/produccion.json` | Los `...Http` (catálogo, pago, seguimiento, sesión, reparto, avisos, dirección con caché) contra el backend propio; la foto la lee **ML Kit en el celular** (`EtiquetadoServiceDispositivo`), o Gemini en el servidor con `IA_EN_SERVIDOR=true`. Ver [`MODO_REAL.md`](MODO_REAL.md) |
 | **Demo** (el APK de la defensa) | Sin `URL_BACKEND` | Los simulados para lo que necesita servidor (pago, pedidos), pero **datos reales** donde no hace falta clave: `GeocodificacionServiceNominatim` (la calle del punto), `RutaServiceOsrm` (el camino de la bici) y `EtiquetadoServiceDispositivo` (ML Kit lee la foto en el celular) |
 
 En los dos modos se crea **una sola** `BaseLocal` (un archivo SQLite para
@@ -775,6 +775,15 @@ sequenceDiagram
 
     Dueño->>V: "Sacar foto" o "Elegir una foto guardada"
     V->>VM: sacarFoto() (si estaOcupado, no hace nada)
+    opt solo la cámara (la galería no necesita permiso)
+        VM->>R: pedirPermisoCamara()
+        R->>C: permission_handler (Android)
+        alt negado
+            C-->>VM: denegado → PasoEscaner.sinPermiso ("Dar permiso")
+        else negado para siempre
+            C-->>VM: denegadoParaSiempre → "Abrir Ajustes"
+        end
+    end
     VM->>R: tomarFoto()
     R->>C: image_picker (1024 px, calidad 80)
     alt canceló
@@ -818,3 +827,27 @@ El servidor (`backend/src/app.js`, con las cuentas de `cupo.js`) acepta hasta **
 traduce a `SinLugarParaPedidos(LimiteDePedidos.porDia | porMinuto)` y
 `PagoScreen` muestra un mensaje claro ("Por hoy ya no tomamos más pedidos."
 o "Hay muchos pedidos en este momento."), y aclara que no se cobró nada. Ver la justificación en el README.
+
+## 12. Permisos
+
+Cada permiso se pide **cuando se usa** y cada servicio devuelve un enum del
+dominio, así el ViewModel decide qué mostrar sin conocer el paquete:
+
+| Permiso | Quién lo pide | Cuándo | Negado | Negado para siempre |
+|---|---|---|---|---|
+| Cámara | `CamaraService.pedirPermisoCamara()` → `EstadoPermiso` | Al tocar "Sacar foto" | `PasoEscaner.sinPermiso`: explica y ofrece "Dar permiso" | "Abrir Ajustes" (`openAppSettings`) |
+| Ubicación | `UbicacionService.pedirPermiso()` → `PermisoUbicacion` | Al elegir un pedido para repartir o tocar "Usar mi ubicación" | `PasoReparto.sinPermiso` / aviso en el mapa | "Abrir Ajustes"; con el GPS apagado, Ajustes de ubicación |
+| Notificaciones | `NotificacionLocalService.pedirPermiso()` | Al abrir la app (Android 13+) | Cartel "Activá las notificaciones" en "Mi pedido" | Si se vuelve a negar, el cartel ofrece "Ajustes"; al volver a la app se revisa solo (`estanPermitidas`) |
+
+- La pantalla común es `VistaPermiso` (`ui/core/widgets/vista_permiso.dart`):
+  ícono, para qué se usa en una frase, y el único botón que sirve en cada
+  caso.
+- Android declara `CAMERA` (con `uses-feature required="false"`),
+  `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` y `POST_NOTIFICATIONS` en
+  el manifest; iOS, los textos `NS...UsageDescription` de `Info.plist`.
+- La galería no pide permiso: Android 13+ e iOS 14+ usan el selector del
+  sistema, que solo entrega la foto elegida.
+- Todos los pedidos de permiso siguen el ciclo de vida de cualquier Future:
+  sin doble toque, `try`/`finally` y nada después de `dispose()` (ver
+  [`CLAUDE.md`](../CLAUDE.md)).
+

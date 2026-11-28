@@ -119,7 +119,7 @@ cd backend && node --test test/avisos.test.js # quién recibe qué y cuándo
 **A mano, en el celular:**
 
 Así se probó el 07-11 en el emulador, con el push real (ver
-`INFORME_CAMBIOS_07-11.md`, sección 6):
+`informes/INFORME_CAMBIOS_07-11.md`, sección 6):
 
 1. Comprar algo en efectivo → en el celular del dueño (con sesión) llega
    "Nuevo pedido".

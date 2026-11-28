@@ -1,5 +1,14 @@
 # Auditoría final de FreshMarket (15/11, actualizada el 25/11)
 
+> **Actualización del 28/11.** La app pide en tiempo de ejecución la
+> cámara, la ubicación y las notificaciones (con "Abrir Ajustes" si se
+> negaron para siempre); cada Future de los ViewModels sigue el mismo ciclo
+> de vida (estados, sin doble toque, `finally`, nada después de `dispose`);
+> y el modo real quedó completo: `config/` por entorno, servidor con
+> `MODO=produccion` (nada simulado) y `render.yaml` para publicarlo. Ver
+> [`MODO_REAL.md`](MODO_REAL.md) y [`../CLAUDE.md`](../CLAUDE.md). Backend:
+> 62/62. App: 220 pruebas, a verificar en la PC.
+>
 > **Actualización del 25/11.** Después de la presentación se compararon el
 > código y los apuntes de la materia (cámara, persistencia y datos en la
 > nube) y se corrigió lo que faltaba: el carrito pasó a **SQLite** (tabla
@@ -83,7 +92,7 @@ lectura: la vista no puede cambiar el estado" (`almacen_view_model_test.dart`).
 | **B4** Multiplataforma | Cumple | Íconos y splash **generados y subidos** (`e29a768`), permisos con motivo, grilla desde 840 de ancho, versión `1.1.0+2`; reglas de R8 (`proguard-rules.pro`) para el release con ML Kit; sección iOS en `PUBLICACION.md` (iOS necesita una Mac; ML Kit pide iOS 15.0) |
 | **C1** Capas | Cumple | Sección 1 de este informe; `docs/diagramas/capas.png`, `clases.png`, `base_celular.png` y `secuencia_camara.png` (regenerados el 25/11) |
 | **C2** Código limpio | Cumple | `flutter analyze` sin avisos con `unawaited_futures` y `use_build_context_synchronously` |
-| **C3** Refactoring | Cumple | `caracterizacion_test.dart`; refactorings nombrados en `INFORME_MEJORAS.md` |
+| **C3** Refactoring | Cumple | `caracterizacion_test.dart`; refactorings nombrados en `docs/informes/INFORME_MEJORAS.md` |
 | **C4** Pruebas | Cumple | 24 archivos de prueba (**200** pruebas, SQLite y preferencias en memoria) + 52 del backend; capturas en `docs/evidencias/` |
 | **D1** Políticas | Cumple | `politicas.dart` con los tres chequeos; `politicas_test.dart`, `funciones.test.js` |
 | **D2** Future | Cumple | `timeout` en `funciones_repository.dart`, `ruta_service.dart` y `geocodificacion_service.dart`; `Future.wait` en `main.dart` (incluye recuperar la foto perdida); `context.mounted` en `ingresar_screen.dart` |

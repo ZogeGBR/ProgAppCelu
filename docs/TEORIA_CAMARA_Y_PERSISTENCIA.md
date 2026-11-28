@@ -9,6 +9,7 @@ que se corrigió para cumplirlos.
 |---|---|
 | Capacidad y política: si no hay cámara, deshabilitar en vez de fallar | `Politicas.puedeSacarFotos` y `permiteCargaConFoto`; el botón queda en `null` |
 | `image_picker` con cámara y galería | "Sacar foto" y "Elegir una foto guardada" |
+| Pedir el permiso en tiempo de ejecución | **Nuevo (28/11):** `CamaraService.pedirPermisoCamara()` lo pide en Android **antes** de abrir la cámara (`permission_handler`, `CAMERA` en el manifest). Negado → `PasoEscaner.sinPermiso` con "Dar permiso"; negado para siempre → "Abrir Ajustes". La galería no necesita permiso |
 | Achicar la foto al elegirla | `maxWidth: 1024`, `imageQuality: 80` |
 | Cancelar no es un error | `null` → no pasa nada, sin mensaje |
 | Error real traducido a uno propio con mensaje | **Nuevo:** `CamaraServiceImagePicker` traduce `PlatformException` a `ErrorDeFoto` (en el dominio) con un mensaje por código ("No tenemos permiso para usar la cámara…") y la pantalla lo muestra |

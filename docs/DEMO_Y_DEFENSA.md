@@ -41,7 +41,7 @@ Presentación del 19/11 · 10 minutos de demo + preguntas.
 | 7–8 | Zoe | Cerrar la app del todo y volver a abrirla: el carrito sigue (SQLite). "Volver a pedir" desde el historial. Apagar el efectivo en el servidor (`FUNCIONES_APAGADAS=pagoEnEfectivo`), reabrir: ya no aparece | F1, D1 |
 | 8–10 | Zoe | Código: diagrama de capas, `Politicas`, `BaseLocal` con sus dos DAO, un test. Correr `flutter test` en vivo | C1–C4 |
 
-## 18 preguntas probables (con respuesta corta)
+## 20 preguntas probables (con respuesta corta)
 
 1. **¿Por qué MVVM y no MVC?** — Es la versión de MVC que usa Flutter: la
    vista *observa* al ViewModel (`ListenableBuilder` + `notifyListeners`), así
@@ -115,3 +115,15 @@ Presentación del 19/11 · 10 minutos de demo + preguntas.
     y sin internet: lee el texto del envase y reconoce la imagen.
     `LectorDeEtiqueta` toma el texto más grande como nombre y elige la
     categoría. El precio no lo adivina: lo pone siempre el dueño.
+19. **¿Cómo manejan los permisos?** — Se piden cuando se usan: la cámara al
+    tocar "Sacar foto", la ubicación al repartir o al tocar "Usar mi
+    ubicación", y las notificaciones al abrir la app. Cada servicio devuelve
+    un enum del dominio (`EstadoPermiso`, `PermisoUbicacion`). Si se niega,
+    la pantalla explica para qué sirve y ofrece "Dar permiso"; si se negó
+    para siempre, el sistema ya no pregunta y la app ofrece "Abrir Ajustes".
+20. **¿La app funciona de verdad o solo en la demo?** — De verdad: con
+    `--dart-define-from-file=config/local.json` (servidor en la PC) o
+    `config/produccion.json` (servidor en Render) todo viene del servidor:
+    catálogo, pagos con Mercado Pago, pedidos, GPS del repartidor y mails.
+    En `MODO=produccion` el servidor no simula nada y no arranca si falta
+    una clave. La demo existe para mostrarla sin internet ni cuentas.
